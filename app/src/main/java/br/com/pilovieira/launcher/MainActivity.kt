@@ -360,6 +360,9 @@ class MainActivity : ComponentActivity() {
                         onClearAppCounter = { app ->
                             viewModel.clearUsageStatsForApp(app)
                         },
+                        onHideApp = { app ->
+                            viewModel.setAppVisibility(app, visible = false)
+                        },
                         sortByUsageEnabled = sortByUsageEnabled,
                         sortedListDensity = sortedListDensity,
                         unsortedListDensity = unsortedListDensity,
@@ -1422,6 +1425,7 @@ fun LauncherScreen(
     onOpenCarMode: () -> Unit,
     onRenameApp: (AppInfo, String) -> Unit,
     onClearAppCounter: (AppInfo) -> Unit,
+    onHideApp: (AppInfo) -> Unit,
     sortByUsageEnabled: Boolean,
     sortedListDensity: ListDensity,
     unsortedListDensity: ListDensity,
@@ -1631,7 +1635,11 @@ fun LauncherScreen(
                 appBeingRenamed = contextApp
                 appForContextMenu = null
             },
-            onClearCounterClick = { onClearAppCounter(contextApp) }
+            onClearCounterClick = { onClearAppCounter(contextApp) },
+            onHideClick = {
+                onHideApp(contextApp)
+                appForContextMenu = null
+            }
         )
     }
 
@@ -1653,7 +1661,8 @@ fun AppContextMenuDialog(
     app: AppInfo,
     onDismiss: () -> Unit,
     onRenameClick: () -> Unit,
-    onClearCounterClick: (() -> Unit)? = null
+    onClearCounterClick: (() -> Unit)? = null,
+    onHideClick: (() -> Unit)? = null
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -1728,6 +1737,19 @@ fun AppContextMenuDialog(
                             .fillMaxWidth()
                             .clickable {
                                 onClearCounterClick()
+                                onDismiss()
+                            }
+                            .padding(vertical = 12.dp)
+                    )
+                }
+                if (onHideClick != null) {
+                    Text(
+                        text = stringResource(R.string.hide_app),
+                        fontSize = 16.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onHideClick()
                                 onDismiss()
                             }
                             .padding(vertical = 12.dp)

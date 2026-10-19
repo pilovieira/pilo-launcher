@@ -36,6 +36,7 @@
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
     <string name="clear_app_counter">Clear counter</string>
+    <string name="hide_app">Hide app</string>
     <string name="could_not_open_app_info">Could not open app info</string>
     <string name="could_not_uninstall_app">Could not uninstall app</string>
     <string name="clock_style">Clock style</string>
