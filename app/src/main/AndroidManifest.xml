@@ -61,12 +61,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".snake.SnakeActivity"
-            android:exported="false"
-            android:taskAffinity=".snake"
-            android:theme="@style/Theme.Launcher" />
-
         <receiver
             android:name=".CarModeBluetoothReceiver"
             android:exported="true">
