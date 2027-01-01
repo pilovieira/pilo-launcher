@@ -23,6 +23,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,6 +37,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -113,7 +116,6 @@ enum class Screen {
     LAUNCHER,
     SETTINGS,
     APP_VISIBILITY,
-    HIDDEN_APPS,
     RENAME_APPS,
     CAR_MODE,
     WEATHER_DETAILS,
@@ -125,6 +127,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: LauncherViewModel by viewModels()
 
     private var currentScreen by mutableStateOf(Screen.LAUNCHER)
+    private var homePressCount by mutableStateOf(0)
     private var isDefault by mutableStateOf(false)
     private var isFocusMode by mutableStateOf(false)
     private var carModeEnabled by mutableStateOf(false)
@@ -348,8 +351,24 @@ class MainActivity : ComponentActivity() {
                             requestSetDefaultLauncher()
                         },
                         hiddenAppsCount = hiddenAppKeys.size,
-                        onOpenHiddenApps = {
-                            currentScreen = Screen.HIDDEN_APPS
+                        homePressCount = homePressCount,
+                        hiddenAppsPage = { onBackToFirstPage ->
+                            HiddenAppsScreen(
+                                allApps = allApps,
+                                hiddenAppKeys = hiddenAppKeys,
+                                autoHiddenAppKeys = autoHiddenAppKeys,
+                                onAppClick = { app ->
+                                    launchApp(app)
+                                },
+                                onRenameApp = { app, newLabel ->
+                                    viewModel.renameApp(app, newLabel)
+                                },
+                                onClearAppCounter = { app ->
+                                    viewModel.clearUsageStatsForApp(app)
+                                },
+                                onBackClick = onBackToFirstPage,
+                                listDensity = listDensity
+                            )
                         },
                         onOpenCarMode = {
                             enableCarMode()
@@ -490,29 +509,6 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
-                Screen.HIDDEN_APPS -> {
-                    BackHandler {
-                        currentScreen = Screen.LAUNCHER
-                    }
-                    HiddenAppsScreen(
-                        allApps = allApps,
-                        hiddenAppKeys = hiddenAppKeys,
-                        autoHiddenAppKeys = autoHiddenAppKeys,
-                        onAppClick = { app ->
-                            launchApp(app)
-                        },
-                        onRenameApp = { app, newLabel ->
-                            viewModel.renameApp(app, newLabel)
-                        },
-                        onClearAppCounter = { app ->
-                            viewModel.clearUsageStatsForApp(app)
-                        },
-                        onBackClick = {
-                            currentScreen = Screen.LAUNCHER
-                        },
-                        listDensity = listDensity
-                    )
-                }
                 Screen.RENAME_APPS -> {
                     BackHandler {
                         currentScreen = Screen.SETTINGS
@@ -536,6 +532,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            homePressCount++
             currentScreen = if (carModeEnabled) Screen.CAR_MODE else Screen.LAUNCHER
         }
     }
@@ -1421,7 +1418,8 @@ fun LauncherScreen(
     isDefaultLauncher: Boolean,
     onSetDefaultClick: () -> Unit,
     hiddenAppsCount: Int,
-    onOpenHiddenApps: () -> Unit,
+    homePressCount: Int,
+    hiddenAppsPage: @Composable (onBackToFirstPage: () -> Unit) -> Unit,
     onOpenCarMode: () -> Unit,
     onRenameApp: (AppInfo, String) -> Unit,
     onClearAppCounter: (AppInfo) -> Unit,
@@ -1435,154 +1433,134 @@ fun LauncherScreen(
 ) {
     var appForContextMenu by remember { mutableStateOf<AppInfo?>(null) }
     var appBeingRenamed by remember { mutableStateOf<AppInfo?>(null) }
-    val filteredApps = apps
+
+    // Pages: main list, least used apps (only with usage sorting on), hidden apps.
+    val usedApps = if (sortByUsageEnabled) apps.filter { (openCounts[it.key] ?: 0) > 0 } else apps
+    val unusedApps = if (sortByUsageEnabled) apps.filter { (openCounts[it.key] ?: 0) == 0 } else emptyList()
+    val listPageCount = if (sortByUsageEnabled) 2 else 1
+    val hiddenPageIndex = listPageCount
+    val pagerState = rememberPagerState { listPageCount + 1 }
+    val scope = rememberCoroutineScope()
+    val showFirstPage: () -> Unit = { scope.launch { pagerState.animateScrollToPage(0) } }
+    val showHiddenPage: () -> Unit = { scope.launch { pagerState.animateScrollToPage(hiddenPageIndex) } }
+
+    BackHandler(enabled = pagerState.currentPage > 0) { showFirstPage() }
+
+    val initialHomePressCount = remember { homePressCount }
+    LaunchedEffect(homePressCount) {
+        if (homePressCount != initialHomePressCount) pagerState.scrollToPage(0)
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .systemBarsPadding()
-            .pointerInput(Unit) {
-                var totalDrag = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { totalDrag = 0f },
-                    onHorizontalDrag = { change, dragAmount ->
-                        change.consume()
-                        totalDrag += dragAmount
-                    },
-                    onDragEnd = {
-                        val threshold = 80f
-                        if (totalDrag < -threshold) {
-                            onOpenHiddenApps()
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            if (page == hiddenPageIndex) {
+                hiddenAppsPage(showFirstPage)
+            } else {
+                val pageApps = if (page == 0) usedApps else unusedApps
+                val pageDensity = when {
+                    !sortByUsageEnabled -> listDensity
+                    page == 0 -> sortedListDensity
+                    else -> unsortedListDensity
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(
+                                    width = 1.dp,
+                                    color = Color(0xFF333333),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable(onClick = onOpenCarMode),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CarIcon(modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(
+                                    width = 1.dp,
+                                    color = Color(0xFF333333),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable(onClick = onOpenSettings),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            SettingsIcon(modifier = Modifier.size(16.dp))
                         }
                     }
-                )
-            }
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(
-                            width = 1.dp,
-                            color = Color(0xFF333333),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                        .clickable(onClick = onOpenCarMode),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CarIcon(modifier = Modifier.size(18.dp))
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(
-                            width = 1.dp,
-                            color = Color(0xFF333333),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                        .clickable(onClick = onOpenSettings),
-                    contentAlignment = Alignment.Center
-                ) {
-                    SettingsIcon(modifier = Modifier.size(16.dp))
-                }
-            }
 
-            if (filteredApps.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.no_apps_to_show),
-                        color = Color.White,
-                        fontSize = 16.sp
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 24.dp,
-                        end = 24.dp,
-                        top = 8.dp,
-                        bottom = if (!isDefaultLauncher) 80.dp else 16.dp
-                    )
-                ) {
-                    if (sortByUsageEnabled) {
-                        val usedApps = filteredApps.filter { (openCounts[it.key] ?: 0) > 0 }
-                        val unusedApps = filteredApps.filter { (openCounts[it.key] ?: 0) == 0 }
-
-                        items(
-                            items = usedApps,
-                            key = { it.key }
-                        ) { app ->
-                            AppListItem(
-                                app = app,
-                                onClick = { onAppClick(app) },
-                                onLongClick = { appForContextMenu = app },
-                                listDensity = sortedListDensity
-                            )
-                        }
-
-                        if (usedApps.isNotEmpty() && unusedApps.isNotEmpty()) {
-                            item(key = "launcher_usage_sort_separator") {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = 10.dp),
-                                    color = Color(0xFF222222)
-                                )
-                            }
-                        }
-
-                        items(
-                            items = unusedApps,
-                            key = { it.key }
-                        ) { app ->
-                            AppListItem(
-                                app = app,
-                                onClick = { onAppClick(app) },
-                                onLongClick = { appForContextMenu = app },
-                                listDensity = unsortedListDensity
+                    if (pageApps.isEmpty() && !(page == listPageCount - 1 && hiddenAppsCount > 0)) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.no_apps_to_show),
+                                color = Color.White,
+                                fontSize = 16.sp
                             )
                         }
                     } else {
-                        items(
-                            items = filteredApps,
-                            key = { it.key }
-                        ) { app ->
-                            AppListItem(
-                                app = app,
-                                onClick = { onAppClick(app) },
-                                onLongClick = { appForContextMenu = app },
-                                listDensity = listDensity
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = 24.dp,
+                                end = 24.dp,
+                                top = 8.dp,
+                                bottom = if (!isDefaultLauncher) 80.dp else 16.dp
                             )
-                        }
-                    }
-
-                    // Hidden Apps button (only shown when there are hidden apps)
-                    if (hiddenAppsCount > 0) {
-                        item(key = "launcher_hidden_apps_item") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(onClick = onOpenHiddenApps)
-                                    .padding(vertical = 14.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.hidden_apps) + " ($hiddenAppsCount)",
-                                    color = Color(0xFFAAAAAA),
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium
+                        ) {
+                            items(
+                                items = pageApps,
+                                key = { it.key }
+                            ) { app ->
+                                AppListItem(
+                                    app = app,
+                                    onClick = { onAppClick(app) },
+                                    onLongClick = { appForContextMenu = app },
+                                    listDensity = pageDensity
                                 )
+                            }
+
+                            // Hidden Apps button (only shown when there are hidden apps)
+                            if (page == listPageCount - 1 && hiddenAppsCount > 0) {
+                                item(key = "launcher_hidden_apps_item") {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(onClick = showHiddenPage)
+                                            .padding(vertical = 14.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.hidden_apps) + " ($hiddenAppsCount)",
+                                            color = Color(0xFFAAAAAA),
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -1590,10 +1568,11 @@ fun LauncherScreen(
             }
         }
 
-        if (!isDefaultLauncher) {
+        if (!isDefaultLauncher && pagerState.currentPage != hiddenPageIndex) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .systemBarsPadding()
                     .fillMaxWidth()
                     .padding(16.dp),
                 shape = RoundedCornerShape(16.dp),
@@ -3539,22 +3518,6 @@ fun HiddenAppsScreen(
             .fillMaxSize()
             .background(Color.Black)
             .systemBarsPadding()
-            .pointerInput(Unit) {
-                var totalDrag = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { totalDrag = 0f },
-                    onHorizontalDrag = { change, dragAmount ->
-                        change.consume()
-                        totalDrag += dragAmount
-                    },
-                    onDragEnd = {
-                        val threshold = 80f
-                        if (totalDrag > threshold) {
-                            onBackClick()
-                        }
-                    }
-                )
-            }
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         // Top Back Header
