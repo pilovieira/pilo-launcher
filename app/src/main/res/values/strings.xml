@@ -42,18 +42,15 @@
     <string name="clock_style">Clock style</string>
     <string name="clock_style_analog">Analog</string>
     <string name="clock_style_digital">Digital</string>
-    <string name="list_density">App list size</string>
     <string name="list_density_compact">Compact</string>
     <string name="list_density_normal">Normal</string>
     <string name="sort_by_usage">Sort by usage</string>
-    <string name="sort_by_usage_desc">Most-used apps move to the top of the list</string>
+    <string name="sort_by_usage_desc">Most-used apps come first; unused ones go to the second page</string>
     <string name="sort_used_apps_alphabetically">Sort used apps alphabetically</string>
     <string name="sort_used_apps_alphabetically_desc">Order the most-used section by name instead of click count</string>
     <string name="auto_hide_unused_apps">Auto-archive unused apps</string>
     <string name="auto_hide_unused_apps_desc">Apps never opened are archived immediately, and apps not opened in 7 days are archived automatically; opening them again unarchives them</string>
     <string name="auto_hidden_badge">auto</string>
-    <string name="sorted_list_density">List size (used apps)</string>
-    <string name="unsorted_list_density">List size (unused apps)</string>
     <string name="clear_usage_stats">Clear usage counter</string>
     <string name="usage_stats_cleared">Usage counter cleared ✓</string>
     <string name="snake_settings_close">Close</string>
@@ -92,4 +89,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">Unused</string>
     <string name="page_hidden">Archived</string>
+    <string name="section_list_size">List size</string>
+    <string name="section_organization">App organization</string>
+    <string name="section_modes">Modes</string>
+    <string name="section_general">Appearance and system</string>
+    <string name="section_about">About</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="page_second_off_hint">Shown when “Sort by usage” is on</string>
+    <string name="android_settings">Android settings</string>
 </resources>

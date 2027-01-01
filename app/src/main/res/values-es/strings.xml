@@ -39,7 +39,6 @@
     <string name="clock_style">Estilo del reloj</string>
     <string name="clock_style_analog">Analógico</string>
     <string name="clock_style_digital">Digital</string>
-    <string name="list_density">Tamaño de la lista de apps</string>
     <string name="list_density_compact">Compacta</string>
     <string name="list_density_normal">Normal</string>
     <string name="snake_settings_close">Cerrar</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">Sin usar</string>
     <string name="page_hidden">Archivadas</string>
+    <string name="section_list_size">Tamaño de la lista</string>
+    <string name="section_organization">Organización de apps</string>
+    <string name="section_modes">Modos</string>
+    <string name="section_general">Apariencia y sistema</string>
+    <string name="section_about">Acerca de</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="page_second_off_hint">Aparece con “Ordenar por uso” activado</string>
+    <string name="android_settings">Ajustes de Android</string>
 </resources>

@@ -41,13 +41,10 @@
     <string name="clock_style">Estilo do relógio</string>
     <string name="clock_style_analog">Analógico</string>
     <string name="clock_style_digital">Digital</string>
-    <string name="list_density">Tamanho da lista de apps</string>
     <string name="list_density_compact">Compacta</string>
     <string name="list_density_normal">Normal</string>
     <string name="sort_by_usage">Ordenar por uso</string>
-    <string name="sort_by_usage_desc">Os apps mais usados sobem para o topo da lista</string>
-    <string name="sorted_list_density">Tamanho da lista (apps usados)</string>
-    <string name="unsorted_list_density">Tamanho da lista (apps não usados)</string>
+    <string name="sort_by_usage_desc">Os mais usados vêm primeiro; os não usados vão para a segunda página</string>
     <string name="clear_usage_stats">Limpar contador de uso</string>
     <string name="usage_stats_cleared">Contador de uso limpo ✓</string>
     <string name="snake_settings_close">Fechar</string>
@@ -89,5 +86,15 @@
     <string name="page_hidden">Arquivados</string>
     <string name="auto_hide_unused_apps">Arquivar apps sem uso automaticamente</string>
     <string name="auto_hide_unused_apps_desc">Apps nunca abertos são arquivados imediatamente, e apps sem abertura há 7 dias são arquivados automaticamente; ao abri-los de novo, eles são desarquivados</string>
+    <string name="section_list_size">Tamanho da lista</string>
+    <string name="section_organization">Organização dos apps</string>
+    <string name="section_modes">Modos</string>
+    <string name="section_general">Aparência e sistema</string>
+    <string name="section_about">Sobre</string>
+    <string name="privacy_policy">Política de privacidade</string>
+    <string name="page_second_off_hint">Aparece com “Ordenar por uso” ligado</string>
+    <string name="sort_used_apps_alphabetically">Principais em ordem alfabética</string>
+    <string name="sort_used_apps_alphabetically_desc">Ordena a página principal pelo nome, e não pelo uso</string>
+    <string name="android_settings">Configurações do Android</string>
 </resources>
 

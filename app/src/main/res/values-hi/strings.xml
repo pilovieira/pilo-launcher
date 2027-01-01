@@ -40,7 +40,6 @@
     <string name="clock_style">घड़ी की शैली</string>
     <string name="clock_style_analog">एनालॉग</string>
     <string name="clock_style_digital">डिजिटल</string>
-    <string name="list_density">ऐप सूची का आकार</string>
     <string name="list_density_compact">संक्षिप्त</string>
     <string name="list_density_normal">सामान्य</string>
     <string name="snake_settings_close">बंद करें</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">अप्रयुक्त</string>
     <string name="page_hidden">संग्रहीत</string>
+    <string name="section_list_size">सूची का आकार</string>
+    <string name="section_organization">ऐप्स व्यवस्थित करें</string>
+    <string name="section_modes">मोड</string>
+    <string name="section_general">रूप और सिस्टम</string>
+    <string name="section_about">जानकारी</string>
+    <string name="privacy_policy">निजता नीति</string>
+    <string name="page_second_off_hint">उपयोग के अनुसार क्रम चालू होने पर दिखता है</string>
+    <string name="android_settings">Android सेटिंग</string>
 </resources>

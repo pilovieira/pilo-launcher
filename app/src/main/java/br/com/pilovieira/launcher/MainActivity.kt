@@ -287,9 +287,9 @@ class MainActivity : ComponentActivity() {
             val allApps by viewModel.allApps.collectAsState()
             val hiddenAppKeys by viewModel.hiddenAppKeys.collectAsState()
             val clockStyle by viewModel.clockStyle.collectAsState()
-            val listDensity by viewModel.listDensity.collectAsState()
-            val sortedListDensity by viewModel.sortedListDensity.collectAsState()
-            val unsortedListDensity by viewModel.unsortedListDensity.collectAsState()
+            val mainListDensity by viewModel.mainListDensity.collectAsState()
+            val unusedListDensity by viewModel.unusedListDensity.collectAsState()
+            val archivedListDensity by viewModel.archivedListDensity.collectAsState()
             val sortByUsageEnabled by viewModel.sortByUsageEnabled.collectAsState()
             val sortUsedAppsAlphabetically by viewModel.sortUsedAppsAlphabetically.collectAsState()
             val autoHideUnusedEnabled by viewModel.autoHideUnusedEnabled.collectAsState()
@@ -369,7 +369,7 @@ class MainActivity : ComponentActivity() {
                                     viewModel.clearUsageStatsForApp(app)
                                 },
                                 bottomPadding = bottomPadding,
-                                listDensity = listDensity
+                                listDensity = archivedListDensity
                             )
                         },
                         onOpenCarMode = {
@@ -385,10 +385,9 @@ class MainActivity : ComponentActivity() {
                             viewModel.setAppVisibility(app, visible = false)
                         },
                         sortByUsageEnabled = sortByUsageEnabled,
-                        sortedListDensity = sortedListDensity,
-                        unsortedListDensity = unsortedListDensity,
-                        openCounts = openCounts,
-                        listDensity = listDensity
+                        mainListDensity = mainListDensity,
+                        unusedListDensity = unusedListDensity,
+                        openCounts = openCounts
                     )
                 }
                 Screen.CAR_MODE -> {
@@ -464,10 +463,12 @@ class MainActivity : ComponentActivity() {
                         onClockStyleChange = { style ->
                             viewModel.setClockStyle(style)
                         },
-                        listDensity = listDensity,
-                        onListDensityChange = { density ->
-                            viewModel.setListDensity(density)
-                        },
+                        mainListDensity = mainListDensity,
+                        onMainListDensityChange = { viewModel.setMainListDensity(it) },
+                        unusedListDensity = unusedListDensity,
+                        onUnusedListDensityChange = { viewModel.setUnusedListDensity(it) },
+                        archivedListDensity = archivedListDensity,
+                        onArchivedListDensityChange = { viewModel.setArchivedListDensity(it) },
                         sortByUsageEnabled = sortByUsageEnabled,
                         onSortByUsageChange = { enabled ->
                             viewModel.setSortByUsageEnabled(enabled)
@@ -479,14 +480,6 @@ class MainActivity : ComponentActivity() {
                         autoHideUnusedEnabled = autoHideUnusedEnabled,
                         onAutoHideUnusedChange = { enabled ->
                             viewModel.setAutoHideUnusedEnabled(enabled)
-                        },
-                        sortedListDensity = sortedListDensity,
-                        onSortedListDensityChange = { density ->
-                            viewModel.setSortedListDensity(density)
-                        },
-                        unsortedListDensity = unsortedListDensity,
-                        onUnsortedListDensityChange = { density ->
-                            viewModel.setUnsortedListDensity(density)
                         },
                         onClearUsageStats = {
                             viewModel.clearUsageStats()
@@ -1426,10 +1419,9 @@ fun LauncherScreen(
     onClearAppCounter: (AppInfo) -> Unit,
     onHideApp: (AppInfo) -> Unit,
     sortByUsageEnabled: Boolean,
-    sortedListDensity: ListDensity,
-    unsortedListDensity: ListDensity,
+    mainListDensity: ListDensity,
+    unusedListDensity: ListDensity,
     openCounts: Map<String, Int>,
-    listDensity: ListDensity,
     modifier: Modifier = Modifier
 ) {
     var appForContextMenu by remember { mutableStateOf<AppInfo?>(null) }
@@ -1531,11 +1523,7 @@ fun LauncherScreen(
                     hiddenAppsPage(bottomPadding)
                 } else {
                     val pageApps = if (page == 0) usedApps else unusedApps
-                    val pageDensity = when {
-                        !sortByUsageEnabled -> listDensity
-                        page == 0 -> sortedListDensity
-                        else -> unsortedListDensity
-                    }
+                    val pageDensity = if (page == 0) mainListDensity else unusedListDensity
                     if (pageApps.isEmpty()) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -1767,18 +1755,18 @@ fun SettingsScreen(
     onOpenRenameApps: () -> Unit,
     clockStyle: ClockStyle,
     onClockStyleChange: (ClockStyle) -> Unit,
-    listDensity: ListDensity,
-    onListDensityChange: (ListDensity) -> Unit,
+    mainListDensity: ListDensity,
+    onMainListDensityChange: (ListDensity) -> Unit,
+    unusedListDensity: ListDensity,
+    onUnusedListDensityChange: (ListDensity) -> Unit,
+    archivedListDensity: ListDensity,
+    onArchivedListDensityChange: (ListDensity) -> Unit,
     sortByUsageEnabled: Boolean,
     onSortByUsageChange: (Boolean) -> Unit,
     sortUsedAppsAlphabetically: Boolean,
     onSortUsedAppsAlphabeticallyChange: (Boolean) -> Unit,
     autoHideUnusedEnabled: Boolean,
     onAutoHideUnusedChange: (Boolean) -> Unit,
-    sortedListDensity: ListDensity,
-    onSortedListDensityChange: (ListDensity) -> Unit,
-    unsortedListDensity: ListDensity,
-    onUnsortedListDensityChange: (ListDensity) -> Unit,
     onClearUsageStats: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -1813,93 +1801,136 @@ fun SettingsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Focus Mode Setting Item
-        Row(
+        val systemContext = LocalContext.current
+        Button(
+            onClick = {
+                runCatching { systemContext.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(vertical = 8.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Transparent,
+                contentColor = Color.White
+            ),
+            border = BorderStroke(1.dp, Color(0xFF333333)),
+            shape = RoundedCornerShape(8.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.focus_mode),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (isFocusMode) {
-                        stringResource(R.string.focus_mode_active)
-                    } else {
-                        stringResource(R.string.disabled)
-                    },
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Switch(
-                checked = isFocusMode,
-                onCheckedChange = onFocusModeChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.Black,
-                    checkedTrackColor = Color.White,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFF333333),
-                    uncheckedBorderColor = Color.Transparent
-                )
+            Text(
+                text = stringResource(R.string.android_settings),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
+        // The three pages of the app list, each with its own row size.
+        SettingsSection(stringResource(R.string.section_list_size))
+        DensitySetting(
+            title = stringResource(R.string.page_main),
+            selected = mainListDensity,
+            onSelect = onMainListDensityChange
+        )
+        DensitySetting(
+            title = stringResource(R.string.page_second),
+            note = if (sortByUsageEnabled) null else stringResource(R.string.page_second_off_hint),
+            selected = unusedListDensity,
+            onSelect = onUnusedListDensityChange
+        )
+        DensitySetting(
+            title = stringResource(R.string.page_hidden),
+            selected = archivedListDensity,
+            onSelect = onArchivedListDensityChange
         )
 
-        // Auto Car Mode Setting Item
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.auto_car_mode),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.auto_car_mode_desc),
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Switch(
-                checked = autoCarModeEnabled,
-                onCheckedChange = onAutoCarModeChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.Black,
-                    checkedTrackColor = Color.White,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFF333333),
-                    uncheckedBorderColor = Color.Transparent
-                )
+        SettingsSection(stringResource(R.string.section_organization))
+        SwitchSetting(
+            title = stringResource(R.string.sort_by_usage),
+            description = stringResource(R.string.sort_by_usage_desc),
+            checked = sortByUsageEnabled,
+            onCheckedChange = onSortByUsageChange
+        )
+        if (sortByUsageEnabled) {
+            SwitchSetting(
+                title = stringResource(R.string.sort_used_apps_alphabetically),
+                description = stringResource(R.string.sort_used_apps_alphabetically_desc),
+                checked = sortUsedAppsAlphabetically,
+                onCheckedChange = onSortUsedAppsAlphabeticallyChange
             )
         }
+        SwitchSetting(
+            title = stringResource(R.string.auto_hide_unused_apps),
+            description = stringResource(R.string.auto_hide_unused_apps_desc),
+            checked = autoHideUnusedEnabled,
+            onCheckedChange = onAutoHideUnusedChange
+        )
+        LinkSetting(
+            title = stringResource(R.string.visible_apps),
+            description = when (hiddenAppsCount) {
+                0 -> stringResource(R.string.all_apps_visible)
+                1 -> stringResource(R.string.apps_hidden_singular, hiddenAppsCount)
+                else -> stringResource(R.string.apps_hidden_plural, hiddenAppsCount)
+            },
+            trailing = stringResource(R.string.edit_arrow),
+            onClick = onOpenAppVisibility
+        )
+        LinkSetting(
+            title = stringResource(R.string.rename_apps),
+            description = stringResource(R.string.rename_apps_desc),
+            trailing = stringResource(R.string.edit_arrow),
+            onClick = onOpenRenameApps
+        )
+        var usageStatsCleared by remember { mutableStateOf(false) }
+        LaunchedEffect(usageStatsCleared) {
+            if (usageStatsCleared) {
+                kotlinx.coroutines.delay(2000)
+                usageStatsCleared = false
+            }
+        }
 
+        Column(modifier = Modifier.padding(vertical = 8.dp)) {
+            Button(
+                onClick = {
+                    onClearUsageStats()
+                    usageStatsCleared = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = Color(0xFFFF6B6B)
+                ),
+                border = BorderStroke(1.dp, Color(0xFFFF6B6B)),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.clear_usage_stats),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            if (usageStatsCleared) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.usage_stats_cleared),
+                    color = Color(0xFF4CAF50),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        SettingsSection(stringResource(R.string.section_modes))
+        SwitchSetting(
+            title = stringResource(R.string.focus_mode),
+            description = stringResource(if (isFocusMode) R.string.focus_mode_active else R.string.disabled),
+            checked = isFocusMode,
+            onCheckedChange = onFocusModeChange
+        )
+        SwitchSetting(
+            title = stringResource(R.string.auto_car_mode),
+            description = stringResource(R.string.auto_car_mode_desc),
+            checked = autoCarModeEnabled,
+            onCheckedChange = onAutoCarModeChange
+        )
         if (autoCarModeEnabled) {
             var showDevicePicker by remember { mutableStateOf(false) }
             val context = LocalContext.current
@@ -2011,90 +2042,39 @@ fun SettingsScreen(
             }
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
-        )
-
-        // Manage App Visibility Setting Item
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onOpenAppVisibility)
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.visible_apps),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
+        SettingsSection(stringResource(R.string.section_general))
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            Text(
+                text = stringResource(R.string.clock_style),
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ClockStyleOption(
+                    label = stringResource(R.string.clock_style_analog),
+                    selected = clockStyle == ClockStyle.ANALOG,
+                    onClick = { onClockStyleChange(ClockStyle.ANALOG) }
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (hiddenAppsCount == 0) {
-                        stringResource(R.string.all_apps_visible)
-                    } else if (hiddenAppsCount == 1) {
-                        stringResource(R.string.apps_hidden_singular, hiddenAppsCount)
-                    } else {
-                        stringResource(R.string.apps_hidden_plural, hiddenAppsCount)
-                    },
-                    color = Color.Gray,
-                    fontSize = 13.sp
+                ClockStyleOption(
+                    label = stringResource(R.string.clock_style_digital),
+                    selected = clockStyle == ClockStyle.DIGITAL,
+                    onClick = { onClockStyleChange(ClockStyle.DIGITAL) }
                 )
             }
-
-            Text(
-                text = stringResource(R.string.edit_arrow),
-                color = Color.White,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
-        )
-
-        // Language Setting Item
         var showLanguageDialog by remember { mutableStateOf(false) }
         val currentLanguageLabel = APP_LANGUAGES.find { it.tag == currentLanguageTag }?.label
             ?: APP_LANGUAGES.first().label
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { showLanguageDialog = true }
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.language),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = currentLanguageLabel,
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.edit_arrow),
-                color = Color.White,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
+        LinkSetting(
+            title = stringResource(R.string.language),
+            description = currentLanguageLabel,
+            trailing = stringResource(R.string.edit_arrow),
+            onClick = { showLanguageDialog = true }
+        )
         if (showLanguageDialog) {
             AlertDialog(
                 onDismissRequest = { showLanguageDialog = false },
@@ -2143,373 +2123,140 @@ fun SettingsScreen(
             )
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
+        LinkSetting(
+            title = stringResource(R.string.default_launcher),
+            description = stringResource(
+                if (isDefaultLauncher) R.string.currently_default else R.string.not_set_as_default
+            ),
+            trailing = if (isDefaultLauncher) null else stringResource(R.string.set),
+            onClick = if (isDefaultLauncher) null else onSetDefaultClick
         )
 
-        // Rename Apps Setting Item
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onOpenRenameApps)
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.rename_apps),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.rename_apps_desc),
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.edit_arrow),
-                color = Color.White,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
+        SettingsSection(stringResource(R.string.section_about))
+        val context = LocalContext.current
+        fun openUrl(url: String) {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         }
-
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
+        LinkSetting(
+            title = stringResource(R.string.privacy_policy),
+            onClick = { openUrl("https://appsfuncionais.com.br/privacy-policy/") }
         )
+        LinkSetting(
+            title = stringResource(R.string.more_apps),
+            onClick = { openUrl("https://appsfuncionais.web.app/google-play-apps") }
+        )
+    }
+}
 
-        // Clock Style Setting Item
-        Column(modifier = Modifier.padding(vertical = 12.dp)) {
-            Text(
-                text = stringResource(R.string.clock_style),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ClockStyleOption(
-                    label = stringResource(R.string.clock_style_analog),
-                    selected = clockStyle == ClockStyle.ANALOG,
-                    onClick = { onClockStyleChange(ClockStyle.ANALOG) }
-                )
-                ClockStyleOption(
-                    label = stringResource(R.string.clock_style_digital),
-                    selected = clockStyle == ClockStyle.DIGITAL,
-                    onClick = { onClockStyleChange(ClockStyle.DIGITAL) }
-                )
-            }
+@Composable
+private fun SettingsSection(title: String) {
+    HorizontalDivider(
+        modifier = Modifier.padding(top = 12.dp),
+        color = Color(0xFF222222)
+    )
+    Text(
+        text = title.uppercase(),
+        color = Color(0xFF888888),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(top = 20.dp, bottom = 4.dp)
+    )
+}
+
+@Composable
+private fun SettingLabel(title: String, description: String?, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = title,
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        if (description != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = description, color = Color.Gray, fontSize = 13.sp)
         }
+    }
+}
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
-        )
-
-        // List Density Setting Item
-        Column(modifier = Modifier.padding(vertical = 12.dp)) {
-            Text(
-                text = stringResource(R.string.list_density),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
+@Composable
+private fun SwitchSetting(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SettingLabel(title, description, Modifier.weight(1f))
+        Spacer(modifier = Modifier.width(16.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.Black,
+                checkedTrackColor = Color.White,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Color(0xFF333333),
+                uncheckedBorderColor = Color.Transparent
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ClockStyleOption(
-                    label = stringResource(R.string.list_density_compact),
-                    selected = listDensity == ListDensity.COMPACT,
-                    onClick = { onListDensityChange(ListDensity.COMPACT) }
-                )
-                ClockStyleOption(
-                    label = stringResource(R.string.list_density_normal),
-                    selected = listDensity == ListDensity.NORMAL,
-                    onClick = { onListDensityChange(ListDensity.NORMAL) }
-                )
-            }
-        }
-
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
         )
+    }
+}
 
-        // Sort by Usage Setting Item
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.sort_by_usage),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.sort_by_usage_desc),
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
+@Composable
+private fun LinkSetting(
+    title: String,
+    description: String? = null,
+    trailing: String? = null,
+    onClick: (() -> Unit)?
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SettingLabel(title, description, Modifier.weight(1f))
+        if (trailing != null) {
             Spacer(modifier = Modifier.width(16.dp))
+            Text(text = trailing, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
+    }
+}
 
-            Switch(
-                checked = sortByUsageEnabled,
-                onCheckedChange = onSortByUsageChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.Black,
-                    checkedTrackColor = Color.White,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFF333333),
-                    uncheckedBorderColor = Color.Transparent
-                )
+// Page name on the left, its list size choice on the right.
+@Composable
+private fun DensitySetting(
+    title: String,
+    selected: ListDensity,
+    onSelect: (ListDensity) -> Unit,
+    note: String? = null
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SettingLabel(title, note, Modifier.weight(1f))
+        Spacer(modifier = Modifier.width(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ClockStyleOption(
+                label = stringResource(R.string.list_density_compact),
+                selected = selected == ListDensity.COMPACT,
+                onClick = { onSelect(ListDensity.COMPACT) }
             )
-        }
-
-        if (sortByUsageEnabled) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.sort_used_apps_alphabetically),
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.sort_used_apps_alphabetically_desc),
-                        color = Color.Gray,
-                        fontSize = 13.sp
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Switch(
-                    checked = sortUsedAppsAlphabetically,
-                    onCheckedChange = onSortUsedAppsAlphabeticallyChange,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.Black,
-                        checkedTrackColor = Color.White,
-                        uncheckedThumbColor = Color.White,
-                        uncheckedTrackColor = Color(0xFF333333),
-                        uncheckedBorderColor = Color.Transparent
-                    )
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.auto_hide_unused_apps),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.auto_hide_unused_apps_desc),
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Switch(
-                checked = autoHideUnusedEnabled,
-                onCheckedChange = onAutoHideUnusedChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.Black,
-                    checkedTrackColor = Color.White,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFF333333),
-                    uncheckedBorderColor = Color.Transparent
-                )
-            )
-        }
-
-        Column(modifier = Modifier.padding(bottom = 12.dp)) {
-            Text(
-                text = stringResource(R.string.sorted_list_density),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ClockStyleOption(
-                    label = stringResource(R.string.list_density_compact),
-                    selected = sortedListDensity == ListDensity.COMPACT,
-                    onClick = { onSortedListDensityChange(ListDensity.COMPACT) }
-                )
-                ClockStyleOption(
-                    label = stringResource(R.string.list_density_normal),
-                    selected = sortedListDensity == ListDensity.NORMAL,
-                    onClick = { onSortedListDensityChange(ListDensity.NORMAL) }
-                )
-            }
-        }
-
-        Column(modifier = Modifier.padding(bottom = 12.dp)) {
-            Text(
-                text = stringResource(R.string.unsorted_list_density),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ClockStyleOption(
-                    label = stringResource(R.string.list_density_compact),
-                    selected = unsortedListDensity == ListDensity.COMPACT,
-                    onClick = { onUnsortedListDensityChange(ListDensity.COMPACT) }
-                )
-                ClockStyleOption(
-                    label = stringResource(R.string.list_density_normal),
-                    selected = unsortedListDensity == ListDensity.NORMAL,
-                    onClick = { onUnsortedListDensityChange(ListDensity.NORMAL) }
-                )
-            }
-        }
-
-        var usageStatsCleared by remember { mutableStateOf(false) }
-        LaunchedEffect(usageStatsCleared) {
-            if (usageStatsCleared) {
-                kotlinx.coroutines.delay(2000)
-                usageStatsCleared = false
-            }
-        }
-
-        Column(modifier = Modifier.padding(bottom = 4.dp)) {
-            Button(
-                onClick = {
-                    onClearUsageStats()
-                    usageStatsCleared = true
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    contentColor = Color(0xFFFF6B6B)
-                ),
-                border = BorderStroke(1.dp, Color(0xFFFF6B6B)),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.clear_usage_stats),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            if (usageStatsCleared) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.usage_stats_cleared),
-                    color = Color(0xFF4CAF50),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
-        )
-
-        // Default Launcher Setting Item
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.default_launcher),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (isDefaultLauncher) {
-                        stringResource(R.string.currently_default)
-                    } else {
-                        stringResource(R.string.not_set_as_default)
-                    },
-                    color = Color.Gray,
-                    fontSize = 13.sp
-                )
-            }
-
-            if (!isDefaultLauncher) {
-                Spacer(modifier = Modifier.width(16.dp))
-                Button(
-                    onClick = onSetDefaultClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Black
-                    ),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(text = stringResource(R.string.set), fontSize = 13.sp)
-                }
-            }
-        }
-
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = Color(0xFF222222)
-        )
-
-        // More Apps
-        val context = androidx.compose.ui.platform.LocalContext.current
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://appsfuncionais.web.app/google-play-apps")
-                    )
-                    context.startActivity(intent)
-                }
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.more_apps),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
+            ClockStyleOption(
+                label = stringResource(R.string.list_density_normal),
+                selected = selected == ListDensity.NORMAL,
+                onClick = { onSelect(ListDensity.NORMAL) }
             )
         }
     }

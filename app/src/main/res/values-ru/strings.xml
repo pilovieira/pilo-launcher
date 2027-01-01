@@ -39,7 +39,6 @@
     <string name="clock_style">Стиль часов</string>
     <string name="clock_style_analog">Аналоговые</string>
     <string name="clock_style_digital">Цифровые</string>
-    <string name="list_density">Размер списка приложений</string>
     <string name="list_density_compact">Компактный</string>
     <string name="list_density_normal">Обычный</string>
     <string name="snake_settings_close">Закрыть</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">Неиспользуемые</string>
     <string name="page_hidden">Архив</string>
+    <string name="section_list_size">Размер списка</string>
+    <string name="section_organization">Организация приложений</string>
+    <string name="section_modes">Режимы</string>
+    <string name="section_general">Вид и система</string>
+    <string name="section_about">О приложении</string>
+    <string name="privacy_policy">Политика конфиденциальности</string>
+    <string name="page_second_off_hint">Видна при сортировке по использованию</string>
+    <string name="android_settings">Настройки Android</string>
 </resources>

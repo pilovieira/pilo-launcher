@@ -39,7 +39,6 @@
     <string name="clock_style">時計のスタイル</string>
     <string name="clock_style_analog">アナログ</string>
     <string name="clock_style_digital">デジタル</string>
-    <string name="list_density">アプリリストのサイズ</string>
     <string name="list_density_compact">コンパクト</string>
     <string name="list_density_normal">標準</string>
     <string name="snake_settings_close">閉じる</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">未使用</string>
     <string name="page_hidden">アーカイブ</string>
+    <string name="section_list_size">リストのサイズ</string>
+    <string name="section_organization">アプリの整理</string>
+    <string name="section_modes">モード</string>
+    <string name="section_general">表示とシステム</string>
+    <string name="section_about">このアプリについて</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="page_second_off_hint">使用頻度順がオンのときに表示</string>
+    <string name="android_settings">Android の設定</string>
 </resources>

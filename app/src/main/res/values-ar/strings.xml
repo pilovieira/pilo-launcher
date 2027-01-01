@@ -39,7 +39,6 @@
     <string name="clock_style">نمط الساعة</string>
     <string name="clock_style_analog">تناظرية</string>
     <string name="clock_style_digital">رقمية</string>
-    <string name="list_density">حجم قائمة التطبيقات</string>
     <string name="list_density_compact">مضغوطة</string>
     <string name="list_density_normal">عادية</string>
     <string name="snake_settings_close">إغلاق</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">غير مستخدمة</string>
     <string name="page_hidden">المؤرشفة</string>
+    <string name="section_list_size">حجم القائمة</string>
+    <string name="section_organization">تنظيم التطبيقات</string>
+    <string name="section_modes">الأوضاع</string>
+    <string name="section_general">المظهر والنظام</string>
+    <string name="section_about">حول</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="page_second_off_hint">تظهر عند تفعيل الترتيب حسب الاستخدام</string>
+    <string name="android_settings">إعدادات Android</string>
 </resources>

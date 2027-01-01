@@ -38,6 +38,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val keySortedListDensity = "key_sorted_list_density"
     private val keyUnsortedListDensity = "key_unsorted_list_density"
     private val keySortByUsage = "key_sort_by_usage"
+    private val keyMainListDensity = "key_main_list_density"
     private val keySortUsedAppsAlphabetically = "key_sort_used_apps_alphabetically"
     private val keyAutoHideUnusedApps = "key_auto_hide_unused_apps"
     private val keyAutoHiddenAppKeys = "key_auto_hidden_app_keys"
@@ -84,16 +85,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _clockStyle = MutableStateFlow(loadClockStyle())
     val clockStyle: StateFlow<ClockStyle> = _clockStyle.asStateFlow()
 
-    private val _listDensity = MutableStateFlow(loadListDensity())
-    val listDensity: StateFlow<ListDensity> = _listDensity.asStateFlow()
+    // One list size per page of the app list: main, unused apps and archived apps.
+    private val _mainListDensity = MutableStateFlow(loadMainListDensity())
+    val mainListDensity: StateFlow<ListDensity> = _mainListDensity.asStateFlow()
 
-    // Separate list sizes for the usage-sorted app list: one for the "used" apps above
-    // the separator, another for the never-used apps below it.
-    private val _sortedListDensity = MutableStateFlow(loadListDensity(keySortedListDensity))
-    val sortedListDensity: StateFlow<ListDensity> = _sortedListDensity.asStateFlow()
+    private val _unusedListDensity = MutableStateFlow(loadListDensity(keyUnsortedListDensity))
+    val unusedListDensity: StateFlow<ListDensity> = _unusedListDensity.asStateFlow()
 
-    private val _unsortedListDensity = MutableStateFlow(loadListDensity(keyUnsortedListDensity))
-    val unsortedListDensity: StateFlow<ListDensity> = _unsortedListDensity.asStateFlow()
+    private val _archivedListDensity = MutableStateFlow(loadListDensity())
+    val archivedListDensity: StateFlow<ListDensity> = _archivedListDensity.asStateFlow()
 
     private val _sortByUsageEnabled = MutableStateFlow(prefs.getBoolean(keySortByUsage, false))
     val sortByUsageEnabled: StateFlow<Boolean> = _sortByUsageEnabled.asStateFlow()
@@ -285,19 +285,27 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun setListDensity(density: ListDensity) {
-        _listDensity.value = density
-        prefs.edit().putString(keyListDensity, density.name).apply()
+    // Before each page had its own size, the main list used one of two settings depending on
+    // usage sorting; keep whichever the user was seeing.
+    private fun loadMainListDensity(): ListDensity {
+        if (prefs.contains(keyMainListDensity)) return loadListDensity(keyMainListDensity)
+        val sortByUsage = prefs.getBoolean(keySortByUsage, false)
+        return loadListDensity(if (sortByUsage) keySortedListDensity else keyListDensity)
     }
 
-    fun setSortedListDensity(density: ListDensity) {
-        _sortedListDensity.value = density
-        prefs.edit().putString(keySortedListDensity, density.name).apply()
+    fun setMainListDensity(density: ListDensity) {
+        _mainListDensity.value = density
+        prefs.edit().putString(keyMainListDensity, density.name).apply()
     }
 
-    fun setUnsortedListDensity(density: ListDensity) {
-        _unsortedListDensity.value = density
+    fun setUnusedListDensity(density: ListDensity) {
+        _unusedListDensity.value = density
         prefs.edit().putString(keyUnsortedListDensity, density.name).apply()
+    }
+
+    fun setArchivedListDensity(density: ListDensity) {
+        _archivedListDensity.value = density
+        prefs.edit().putString(keyListDensity, density.name).apply()
     }
 
     fun setSortByUsageEnabled(enabled: Boolean) {

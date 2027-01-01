@@ -40,7 +40,6 @@
     <string name="clock_style">Saat stili</string>
     <string name="clock_style_analog">Analog</string>
     <string name="clock_style_digital">Dijital</string>
-    <string name="list_density">Uygulama listesi boyutu</string>
     <string name="list_density_compact">Kompakt</string>
     <string name="list_density_normal">Normal</string>
     <string name="snake_settings_close">Kapat</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">Kullanılmayan</string>
     <string name="page_hidden">Arşiv</string>
+    <string name="section_list_size">Liste boyutu</string>
+    <string name="section_organization">Uygulama düzeni</string>
+    <string name="section_modes">Modlar</string>
+    <string name="section_general">Görünüm ve sistem</string>
+    <string name="section_about">Hakkında</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="page_second_off_hint">Kullanıma göre sıralama açıkken görünür</string>
+    <string name="android_settings">Android ayarları</string>
 </resources>

@@ -39,7 +39,6 @@
     <string name="clock_style">Uhrenstil</string>
     <string name="clock_style_analog">Analog</string>
     <string name="clock_style_digital">Digital</string>
-    <string name="list_density">Größe der App-Liste</string>
     <string name="list_density_compact">Kompakt</string>
     <string name="list_density_normal">Normal</string>
     <string name="snake_settings_close">Schließen</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">Unbenutzt</string>
     <string name="page_hidden">Archiviert</string>
+    <string name="section_list_size">Listengröße</string>
+    <string name="section_organization">Apps organisieren</string>
+    <string name="section_modes">Modi</string>
+    <string name="section_general">Darstellung und System</string>
+    <string name="section_about">Info</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="page_second_off_hint">Sichtbar, wenn nach Nutzung sortiert wird</string>
+    <string name="android_settings">Android-Einstellungen</string>
 </resources>

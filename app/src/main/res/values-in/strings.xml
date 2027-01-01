@@ -40,7 +40,6 @@
     <string name="clock_style">Gaya jam</string>
     <string name="clock_style_analog">Analog</string>
     <string name="clock_style_digital">Digital</string>
-    <string name="list_density">Ukuran daftar aplikasi</string>
     <string name="list_density_compact">Ringkas</string>
     <string name="list_density_normal">Normal</string>
     <string name="snake_settings_close">Tutup</string>
@@ -78,4 +77,12 @@
     <string name="page_main">Pilo Launcher</string>
     <string name="page_second">Tidak dipakai</string>
     <string name="page_hidden">Diarsipkan</string>
+    <string name="section_list_size">Ukuran daftar</string>
+    <string name="section_organization">Pengaturan aplikasi</string>
+    <string name="section_modes">Mode</string>
+    <string name="section_general">Tampilan dan sistem</string>
+    <string name="section_about">Tentang</string>
+    <string name="privacy_policy">Kebijakan privasi</string>
+    <string name="page_second_off_hint">Muncul jika urut berdasarkan pemakaian aktif</string>
+    <string name="android_settings">Setelan Android</string>
 </resources>
