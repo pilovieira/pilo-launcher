@@ -75,4 +75,7 @@
     <string name="weather_forecast_title">다음 며칠</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">오늘</string>
+    <string name="page_main">메인</string>
+    <string name="page_second">2페이지</string>
+    <string name="page_hidden">숨김</string>
 </resources>

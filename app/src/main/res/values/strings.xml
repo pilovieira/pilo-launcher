@@ -89,4 +89,7 @@
     <string name="weather_storm_radar">Storm radar</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Today</string>
+    <string name="page_main">Main</string>
+    <string name="page_second">Page 2</string>
+    <string name="page_hidden">Hidden</string>
 </resources>

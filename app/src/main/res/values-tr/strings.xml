@@ -75,4 +75,7 @@
     <string name="weather_forecast_title">Sonraki günler</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Bugün</string>
+    <string name="page_main">Ana</string>
+    <string name="page_second">Sayfa 2</string>
+    <string name="page_hidden">Gizli</string>
 </resources>

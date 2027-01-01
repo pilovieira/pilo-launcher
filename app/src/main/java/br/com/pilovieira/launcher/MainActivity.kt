@@ -17,6 +17,9 @@ import android.os.Build
 import android.os.Bundle
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.animation.Crossfade
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import android.view.ViewGroup
@@ -350,9 +353,8 @@ class MainActivity : ComponentActivity() {
                         onSetDefaultClick = {
                             requestSetDefaultLauncher()
                         },
-                        hiddenAppsCount = hiddenAppKeys.size,
                         homePressCount = homePressCount,
-                        hiddenAppsPage = { onBackToFirstPage ->
+                        hiddenAppsPage = { bottomPadding ->
                             HiddenAppsScreen(
                                 allApps = allApps,
                                 hiddenAppKeys = hiddenAppKeys,
@@ -366,7 +368,7 @@ class MainActivity : ComponentActivity() {
                                 onClearAppCounter = { app ->
                                     viewModel.clearUsageStatsForApp(app)
                                 },
-                                onBackClick = onBackToFirstPage,
+                                bottomPadding = bottomPadding,
                                 listDensity = listDensity
                             )
                         },
@@ -1417,9 +1419,8 @@ fun LauncherScreen(
     onOpenSettings: () -> Unit,
     isDefaultLauncher: Boolean,
     onSetDefaultClick: () -> Unit,
-    hiddenAppsCount: Int,
     homePressCount: Int,
-    hiddenAppsPage: @Composable (onBackToFirstPage: () -> Unit) -> Unit,
+    hiddenAppsPage: @Composable (bottomPadding: Dp) -> Unit,
     onOpenCarMode: () -> Unit,
     onRenameApp: (AppInfo, String) -> Unit,
     onClearAppCounter: (AppInfo) -> Unit,
@@ -1442,7 +1443,6 @@ fun LauncherScreen(
     val pagerState = rememberPagerState { listPageCount + 1 }
     val scope = rememberCoroutineScope()
     val showFirstPage: () -> Unit = { scope.launch { pagerState.animateScrollToPage(0) } }
-    val showHiddenPage: () -> Unit = { scope.launch { pagerState.animateScrollToPage(hiddenPageIndex) } }
 
     BackHandler(enabled = pagerState.currentPage > 0) { showFirstPage() }
 
@@ -1451,67 +1451,92 @@ fun LauncherScreen(
         if (homePressCount != initialHomePressCount) pagerState.scrollToPage(0)
     }
 
+    val pageTitle = stringResource(
+        when {
+            pagerState.currentPage == hiddenPageIndex -> R.string.page_hidden
+            pagerState.currentPage == 0 -> R.string.page_main
+            else -> R.string.page_second
+        }
+    )
+    val bottomPadding = if (!isDefaultLauncher) 80.dp else 16.dp
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize()
-        ) { page ->
-            if (page == hiddenPageIndex) {
-                hiddenAppsPage(showFirstPage)
-            } else {
-                val pageApps = if (page == 0) usedApps else unusedApps
-                val pageDensity = when {
-                    !sortByUsageEnabled -> listDensity
-                    page == 0 -> sortedListDensity
-                    else -> unsortedListDensity
-                }
-                Column(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+        ) {
+            // The header stays put while the pages below it slide; only its title changes.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .systemBarsPadding()
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFF333333),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        .clickable(onClick = onOpenCarMode),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(
-                                    width = 1.dp,
-                                    color = Color(0xFF333333),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                                .clickable(onClick = onOpenCarMode),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CarIcon(modifier = Modifier.size(18.dp))
-                        }
-                        Spacer(modifier = Modifier.weight(1f))
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(
-                                    width = 1.dp,
-                                    color = Color(0xFF333333),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                                .clickable(onClick = onOpenSettings),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            SettingsIcon(modifier = Modifier.size(16.dp))
-                        }
-                    }
+                    CarIcon(modifier = Modifier.size(18.dp))
+                }
+                Crossfade(
+                    targetState = pageTitle,
+                    modifier = Modifier.weight(1f),
+                    label = "pageTitle"
+                ) { title ->
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFF333333),
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                        .clickable(onClick = onOpenSettings),
+                    contentAlignment = Alignment.Center
+                ) {
+                    SettingsIcon(modifier = Modifier.size(16.dp))
+                }
+            }
 
-                    if (pageApps.isEmpty() && !(page == listPageCount - 1 && hiddenAppsCount > 0)) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) { page ->
+            if (page == hiddenPageIndex) {
+                    hiddenAppsPage(bottomPadding)
+                } else {
+                    val pageApps = if (page == 0) usedApps else unusedApps
+                    val pageDensity = when {
+                        !sortByUsageEnabled -> listDensity
+                        page == 0 -> sortedListDensity
+                        else -> unsortedListDensity
+                    }
+                    if (pageApps.isEmpty()) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -1529,7 +1554,7 @@ fun LauncherScreen(
                                 start = 24.dp,
                                 end = 24.dp,
                                 top = 8.dp,
-                                bottom = if (!isDefaultLauncher) 80.dp else 16.dp
+                                bottom = bottomPadding
                             )
                         ) {
                             items(
@@ -1543,32 +1568,13 @@ fun LauncherScreen(
                                     listDensity = pageDensity
                                 )
                             }
-
-                            // Hidden Apps button (only shown when there are hidden apps)
-                            if (page == listPageCount - 1 && hiddenAppsCount > 0) {
-                                item(key = "launcher_hidden_apps_item") {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable(onClick = showHiddenPage)
-                                            .padding(vertical = 14.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.hidden_apps) + " ($hiddenAppsCount)",
-                                            color = Color(0xFFAAAAAA),
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
                 }
             }
         }
 
-        if (!isDefaultLauncher && pagerState.currentPage != hiddenPageIndex) {
+        if (!isDefaultLauncher) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -3505,7 +3511,7 @@ fun HiddenAppsScreen(
     onAppClick: (AppInfo) -> Unit,
     onRenameApp: (AppInfo, String) -> Unit,
     onClearAppCounter: (AppInfo) -> Unit,
-    onBackClick: () -> Unit,
+    bottomPadding: Dp,
     listDensity: ListDensity,
     modifier: Modifier = Modifier
 ) {
@@ -3513,42 +3519,10 @@ fun HiddenAppsScreen(
     var appForContextMenu by remember { mutableStateOf<AppInfo?>(null) }
     var appBeingRenamed by remember { mutableStateOf<AppInfo?>(null) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .systemBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
-    ) {
-        // Top Back Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.back),
-                color = Color.Gray,
-                fontSize = 16.sp,
-                modifier = Modifier.clickable(onClick = onBackClick)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = stringResource(R.string.hidden_apps),
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
+    Box(modifier = modifier.fillMaxSize()) {
         if (hiddenApps.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -3559,9 +3533,13 @@ fun HiddenAppsScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 24.dp,
+                    end = 24.dp,
+                    top = 8.dp,
+                    bottom = bottomPadding
+                )
             ) {
                 items(
                     items = hiddenApps,

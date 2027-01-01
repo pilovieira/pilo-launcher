@@ -75,4 +75,7 @@
     <string name="weather_forecast_title">Próximos días</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Hoy</string>
+    <string name="page_main">Principal</string>
+    <string name="page_second">Página 2</string>
+    <string name="page_hidden">Ocultas</string>
 </resources>

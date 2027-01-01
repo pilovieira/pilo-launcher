@@ -75,4 +75,7 @@
     <string name="weather_forecast_title">आने वाले दिन</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">आज</string>
+    <string name="page_main">मुख्य</string>
+    <string name="page_second">पेज 2</string>
+    <string name="page_hidden">छिपे हुए</string>
 </resources>
