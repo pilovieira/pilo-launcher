@@ -12,8 +12,8 @@
     <string name="disabled">Desactivado</string>
     <string name="visible_apps">Aplicaciones Visibles</string>
     <string name="all_apps_visible">Todas las aplicaciones visibles</string>
-    <string name="apps_hidden_singular">%1$d aplicación oculta</string>
-    <string name="apps_hidden_plural">%1$d aplicaciones ocultas</string>
+    <string name="apps_hidden_singular">%1$d aplicación archivada</string>
+    <string name="apps_hidden_plural">%1$d aplicaciones archivadas</string>
     <string name="edit_arrow">Editar →</string>
     <string name="default_launcher">Launcher Predeterminado</string>
     <string name="currently_default">Actualmente es el launcher predeterminado</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">No se pudo abrir %1$s</string>
     <string name="permission_needed_focus_mode">Se necesita permiso para cambiar el modo de sonido en el Modo Enfoque</string>
     <string name="could_not_open_notification_settings">No se pudo abrir la configuración de política de notificaciones</string>
-    <string name="hidden_apps">Aplicaciones Ocultas</string>
-    <string name="no_hidden_apps">No hay aplicaciones ocultas</string>
-    <string name="unhide">Mostrar</string>
+    <string name="hidden_apps">Aplicaciones Archivadas</string>
+    <string name="no_hidden_apps">No hay aplicaciones archivadas</string>
+    <string name="unhide">Desarchivar</string>
     <string name="rename_apps">Renombrar Aplicaciones</string>
     <string name="rename_apps_desc">Dale nombres personalizados a tus aplicaciones</string>
     <string name="rename">Renombrar</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Próximos días</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Hoy</string>
-    <string name="page_main">Principal</string>
-    <string name="page_second">Página 2</string>
-    <string name="page_hidden">Ocultas</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Sin usar</string>
+    <string name="page_hidden">Archivadas</string>
 </resources>

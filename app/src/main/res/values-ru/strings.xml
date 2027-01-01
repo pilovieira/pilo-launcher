@@ -12,8 +12,8 @@
     <string name="disabled">Отключён</string>
     <string name="visible_apps">Видимые приложения</string>
     <string name="all_apps_visible">Все приложения видимы</string>
-    <string name="apps_hidden_singular">Скрыто приложений: %1$d</string>
-    <string name="apps_hidden_plural">Скрыто приложений: %1$d</string>
+    <string name="apps_hidden_singular">Приложений в архиве: %1$d</string>
+    <string name="apps_hidden_plural">Приложений в архиве: %1$d</string>
     <string name="edit_arrow">Изменить →</string>
     <string name="default_launcher">Launcher по умолчанию</string>
     <string name="currently_default">Сейчас используется как launcher по умолчанию</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">Не удалось открыть %1$s</string>
     <string name="permission_needed_focus_mode">Требуется разрешение для изменения режима звука в Режиме фокусировки</string>
     <string name="could_not_open_notification_settings">Не удалось открыть настройки политики уведомлений</string>
-    <string name="hidden_apps">Скрытые приложения</string>
-    <string name="no_hidden_apps">Нет скрытых приложений</string>
-    <string name="unhide">Показать</string>
+    <string name="hidden_apps">Архивные приложения</string>
+    <string name="no_hidden_apps">В архиве нет приложений</string>
+    <string name="unhide">Из архива</string>
     <string name="rename_apps">Переименовать приложения</string>
     <string name="rename_apps_desc">Задайте своим приложениям собственные названия</string>
     <string name="rename">Переименовать</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Ближайшие дни</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Сегодня</string>
-    <string name="page_main">Главная</string>
-    <string name="page_second">Страница 2</string>
-    <string name="page_hidden">Скрытые</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Неиспользуемые</string>
+    <string name="page_hidden">Архив</string>
 </resources>

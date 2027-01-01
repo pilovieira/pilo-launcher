@@ -12,8 +12,8 @@
     <string name="disabled">Deaktiviert</string>
     <string name="visible_apps">Sichtbare Apps</string>
     <string name="all_apps_visible">Alle Apps sichtbar</string>
-    <string name="apps_hidden_singular">%1$d App ausgeblendet</string>
-    <string name="apps_hidden_plural">%1$d Apps ausgeblendet</string>
+    <string name="apps_hidden_singular">%1$d App archiviert</string>
+    <string name="apps_hidden_plural">%1$d Apps archiviert</string>
     <string name="edit_arrow">Bearbeiten →</string>
     <string name="default_launcher">Standard-Launcher</string>
     <string name="currently_default">Derzeit der Standard-Launcher</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">%1$s konnte nicht geöffnet werden</string>
     <string name="permission_needed_focus_mode">Berechtigung erforderlich, um den Klingelmodus im Fokusmodus zu ändern</string>
     <string name="could_not_open_notification_settings">Die Benachrichtigungsrichtlinien-Einstellungen konnten nicht geöffnet werden</string>
-    <string name="hidden_apps">Ausgeblendete Apps</string>
-    <string name="no_hidden_apps">Keine ausgeblendeten Apps</string>
-    <string name="unhide">Einblenden</string>
+    <string name="hidden_apps">Archivierte Apps</string>
+    <string name="no_hidden_apps">Keine archivierten Apps</string>
+    <string name="unhide">Wiederherstellen</string>
     <string name="rename_apps">Apps umbenennen</string>
     <string name="rename_apps_desc">Gib deinen Apps eigene Namen</string>
     <string name="rename">Umbenennen</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Nächste Tage</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Heute</string>
-    <string name="page_main">Start</string>
-    <string name="page_second">Seite 2</string>
-    <string name="page_hidden">Versteckt</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Unbenutzt</string>
+    <string name="page_hidden">Archiviert</string>
 </resources>

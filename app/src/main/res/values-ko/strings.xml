@@ -13,8 +13,8 @@
     <string name="disabled">비활성화됨</string>
     <string name="visible_apps">표시되는 앱</string>
     <string name="all_apps_visible">모든 앱이 표시됨</string>
-    <string name="apps_hidden_singular">%1$d개 앱 숨김</string>
-    <string name="apps_hidden_plural">%1$d개 앱 숨김</string>
+    <string name="apps_hidden_singular">%1$d개 앱 보관됨</string>
+    <string name="apps_hidden_plural">%1$d개 앱 보관됨</string>
     <string name="edit_arrow">편집 →</string>
     <string name="default_launcher">기본 런처</string>
     <string name="currently_default">현재 기본 런처임</string>
@@ -23,9 +23,9 @@
     <string name="could_not_open_app">%1$s을(를) 열 수 없습니다</string>
     <string name="permission_needed_focus_mode">집중 모드에서 벨소리 모드를 변경하려면 권한이 필요합니다</string>
     <string name="could_not_open_notification_settings">알림 정책 설정을 열 수 없습니다</string>
-    <string name="hidden_apps">숨겨진 앱</string>
-    <string name="no_hidden_apps">숨겨진 앱이 없습니다</string>
-    <string name="unhide">표시</string>
+    <string name="hidden_apps">보관된 앱</string>
+    <string name="no_hidden_apps">보관된 앱이 없습니다</string>
+    <string name="unhide">보관 해제</string>
     <string name="rename_apps">앱 이름 변경</string>
     <string name="rename_apps_desc">앱에 사용자 지정 이름을 지정하세요</string>
     <string name="rename">이름 변경</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">다음 며칠</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">오늘</string>
-    <string name="page_main">메인</string>
-    <string name="page_second">2페이지</string>
-    <string name="page_hidden">숨김</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">미사용</string>
+    <string name="page_hidden">보관됨</string>
 </resources>

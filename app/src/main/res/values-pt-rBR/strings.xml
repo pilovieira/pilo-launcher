@@ -12,8 +12,8 @@
     <string name="disabled">Desativado</string>
     <string name="visible_apps">Aplicativos Visíveis</string>
     <string name="all_apps_visible">Todos os aplicativos visíveis</string>
-    <string name="apps_hidden_singular">%1$d aplicativo oculto</string>
-    <string name="apps_hidden_plural">%1$d aplicativos ocultos</string>
+    <string name="apps_hidden_singular">%1$d aplicativo arquivado</string>
+    <string name="apps_hidden_plural">%1$d aplicativos arquivados</string>
     <string name="edit_arrow">Editar →</string>
     <string name="default_launcher">Inicializador Padrão</string>
     <string name="currently_default">Atualmente o inicializador padrão</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">Não foi possível abrir %1$s</string>
     <string name="permission_needed_focus_mode">Permissão necessária para alterar o modo de som no Modo Foco</string>
     <string name="could_not_open_notification_settings">Não foi possível abrir as configurações de política de notificação</string>
-    <string name="hidden_apps">Aplicativos Ocultos</string>
-    <string name="no_hidden_apps">Nenhum aplicativo oculto</string>
-    <string name="unhide">Exibir</string>
+    <string name="hidden_apps">Aplicativos Arquivados</string>
+    <string name="no_hidden_apps">Nenhum aplicativo arquivado</string>
+    <string name="unhide">Desarquivar</string>
     <string name="rename_apps">Renomear Aplicativos</string>
     <string name="rename_apps_desc">Dê nomes personalizados aos seus aplicativos</string>
     <string name="rename">Renomear</string>
@@ -35,7 +35,7 @@
     <string name="app_info">Informações do app</string>
     <string name="uninstall">Desinstalar</string>
     <string name="clear_app_counter">Limpar contador</string>
-    <string name="hide_app">Ocultar app</string>
+    <string name="hide_app">Arquivar app</string>
     <string name="could_not_open_app_info">Não foi possível abrir as informações do app</string>
     <string name="could_not_uninstall_app">Não foi possível desinstalar o app</string>
     <string name="clock_style">Estilo do relógio</string>
@@ -84,8 +84,10 @@
     <string name="weather_storm_radar">Radar de tempestade</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Hoje</string>
-    <string name="page_main">Principal</string>
-    <string name="page_second">Página 2</string>
-    <string name="page_hidden">Ocultos</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Não usados</string>
+    <string name="page_hidden">Arquivados</string>
+    <string name="auto_hide_unused_apps">Arquivar apps sem uso automaticamente</string>
+    <string name="auto_hide_unused_apps_desc">Apps nunca abertos são arquivados imediatamente, e apps sem abertura há 7 dias são arquivados automaticamente; ao abri-los de novo, eles são desarquivados</string>
 </resources>
 

@@ -12,8 +12,8 @@
     <string name="disabled">Disattivata</string>
     <string name="visible_apps">App Visibili</string>
     <string name="all_apps_visible">Tutte le app sono visibili</string>
-    <string name="apps_hidden_singular">%1$d app nascosta</string>
-    <string name="apps_hidden_plural">%1$d app nascoste</string>
+    <string name="apps_hidden_singular">%1$d app archiviata</string>
+    <string name="apps_hidden_plural">%1$d app archiviate</string>
     <string name="edit_arrow">Modifica →</string>
     <string name="default_launcher">Launcher Predefinito</string>
     <string name="currently_default">Attualmente il launcher predefinito</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">Impossibile aprire %1$s</string>
     <string name="permission_needed_focus_mode">Permesso necessario per cambiare la modalità suoneria nella Modalità Focus</string>
     <string name="could_not_open_notification_settings">Impossibile aprire le impostazioni della politica di notifica</string>
-    <string name="hidden_apps">App Nascoste</string>
-    <string name="no_hidden_apps">Nessuna app nascosta</string>
-    <string name="unhide">Mostra</string>
+    <string name="hidden_apps">App Archiviate</string>
+    <string name="no_hidden_apps">Nessuna app archiviata</string>
+    <string name="unhide">Ripristina</string>
     <string name="rename_apps">Rinomina App</string>
     <string name="rename_apps_desc">Dai nomi personalizzati alle tue app</string>
     <string name="rename">Rinomina</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Prossimi giorni</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Oggi</string>
-    <string name="page_main">Principale</string>
-    <string name="page_second">Pagina 2</string>
-    <string name="page_hidden">Nascoste</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Non usate</string>
+    <string name="page_hidden">Archiviate</string>
 </resources>

@@ -12,8 +12,8 @@
     <string name="disabled">Désactivé</string>
     <string name="visible_apps">Applications Visibles</string>
     <string name="all_apps_visible">Toutes les applications sont visibles</string>
-    <string name="apps_hidden_singular">%1$d application masquée</string>
-    <string name="apps_hidden_plural">%1$d applications masquées</string>
+    <string name="apps_hidden_singular">%1$d application archivée</string>
+    <string name="apps_hidden_plural">%1$d applications archivées</string>
     <string name="edit_arrow">Modifier →</string>
     <string name="default_launcher">Launcher par Défaut</string>
     <string name="currently_default">Actuellement le launcher par défaut</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">Impossible d\'ouvrir %1$s</string>
     <string name="permission_needed_focus_mode">Autorisation requise pour changer le mode sonnerie du Mode Concentration</string>
     <string name="could_not_open_notification_settings">Impossible d\'ouvrir les paramètres de politique de notification</string>
-    <string name="hidden_apps">Applications Masquées</string>
-    <string name="no_hidden_apps">Aucune application masquée</string>
-    <string name="unhide">Afficher</string>
+    <string name="hidden_apps">Applications Archivées</string>
+    <string name="no_hidden_apps">Aucune application archivée</string>
+    <string name="unhide">Désarchiver</string>
     <string name="rename_apps">Renommer les Applications</string>
     <string name="rename_apps_desc">Donnez des noms personnalisés à vos applications</string>
     <string name="rename">Renommer</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Jours suivants</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Aujourd\'hui</string>
-    <string name="page_main">Principale</string>
-    <string name="page_second">Page 2</string>
-    <string name="page_hidden">Masquées</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Non utilisées</string>
+    <string name="page_hidden">Archivées</string>
 </resources>

@@ -13,8 +13,8 @@
     <string name="disabled">Nonaktif</string>
     <string name="visible_apps">Aplikasi Terlihat</string>
     <string name="all_apps_visible">Semua aplikasi terlihat</string>
-    <string name="apps_hidden_singular">%1$d aplikasi disembunyikan</string>
-    <string name="apps_hidden_plural">%1$d aplikasi disembunyikan</string>
+    <string name="apps_hidden_singular">%1$d aplikasi diarsipkan</string>
+    <string name="apps_hidden_plural">%1$d aplikasi diarsipkan</string>
     <string name="edit_arrow">Edit →</string>
     <string name="default_launcher">Launcher Default</string>
     <string name="currently_default">Saat ini adalah launcher default</string>
@@ -23,9 +23,9 @@
     <string name="could_not_open_app">Tidak dapat membuka %1$s</string>
     <string name="permission_needed_focus_mode">Izin diperlukan untuk mengubah mode dering pada Mode Fokus</string>
     <string name="could_not_open_notification_settings">Tidak dapat membuka pengaturan kebijakan notifikasi</string>
-    <string name="hidden_apps">Aplikasi Tersembunyi</string>
-    <string name="no_hidden_apps">Tidak ada aplikasi tersembunyi</string>
-    <string name="unhide">Tampilkan</string>
+    <string name="hidden_apps">Aplikasi Diarsipkan</string>
+    <string name="no_hidden_apps">Tidak ada aplikasi yang diarsipkan</string>
+    <string name="unhide">Batalkan arsip</string>
     <string name="rename_apps">Ganti Nama Aplikasi</string>
     <string name="rename_apps_desc">Beri nama khusus untuk aplikasi Anda</string>
     <string name="rename">Ganti nama</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Hari berikutnya</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Hari ini</string>
-    <string name="page_main">Utama</string>
-    <string name="page_second">Halaman 2</string>
-    <string name="page_hidden">Tersembunyi</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Tidak dipakai</string>
+    <string name="page_hidden">Diarsipkan</string>
 </resources>

@@ -12,8 +12,8 @@
     <string name="disabled">無効</string>
     <string name="visible_apps">表示するアプリ</string>
     <string name="all_apps_visible">すべてのアプリが表示されています</string>
-    <string name="apps_hidden_singular">%1$d 個のアプリを非表示中</string>
-    <string name="apps_hidden_plural">%1$d 個のアプリを非表示中</string>
+    <string name="apps_hidden_singular">%1$d 個のアプリをアーカイブ中</string>
+    <string name="apps_hidden_plural">%1$d 個のアプリをアーカイブ中</string>
     <string name="edit_arrow">編集 →</string>
     <string name="default_launcher">デフォルトランチャー</string>
     <string name="currently_default">現在デフォルトのランチャーです</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">%1$s を開けませんでした</string>
     <string name="permission_needed_focus_mode">集中モードで着信音モードを変更するには許可が必要です</string>
     <string name="could_not_open_notification_settings">通知ポリシーの設定を開けませんでした</string>
-    <string name="hidden_apps">非表示のアプリ</string>
-    <string name="no_hidden_apps">非表示のアプリはありません</string>
-    <string name="unhide">表示する</string>
+    <string name="hidden_apps">アーカイブしたアプリ</string>
+    <string name="no_hidden_apps">アーカイブしたアプリはありません</string>
+    <string name="unhide">アーカイブ解除</string>
     <string name="rename_apps">アプリ名を変更</string>
     <string name="rename_apps_desc">アプリに好きな名前を付けられます</string>
     <string name="rename">名前を変更</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">今後の予報</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">今日</string>
-    <string name="page_main">メイン</string>
-    <string name="page_second">ページ2</string>
-    <string name="page_hidden">非表示</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">未使用</string>
+    <string name="page_hidden">アーカイブ</string>
 </resources>

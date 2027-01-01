@@ -20,7 +20,7 @@ This launcher exists to optimize *time*, not engagement. Every design decision f
 A pure black screen with a clock in the center (analog or digital, your choice) — nothing else. Swipe up to open the app list, swipe down to see recently opened apps. When Focus Mode is active, a small, discreet indicator appears at the top so you always know it's on.
 
 ### App list
-All your launchable apps, sorted alphabetically, text-only, in your choice of compact or normal row size. A compact, low-profile search bar sits at the top (with a small vector search icon), and a gear-icon button right next to it opens Settings in one tap. Long-pressing an app opens a small dialog to jump straight to its system info screen or uninstall it. The list is split into pages you swipe between: the main list, then (with "Sort by usage" on) a second page with the least used apps, and finally the hidden apps. The header stays in place and shows which page you are on; Back or Home returns to the first page.
+All your launchable apps, sorted alphabetically, text-only, in your choice of compact or normal row size. A compact, low-profile search bar sits at the top (with a small vector search icon), and a gear-icon button right next to it opens Settings in one tap. Long-pressing an app opens a small dialog to jump straight to its system info screen or uninstall it. The list is split into pages you swipe between: the main list, then (with "Sort by usage" on) a second page with the least used apps, and finally the archived apps. The header stays in place and shows which page you are on; Back or Home returns to the first page.
 
 ### Recent apps
 Swipe down from the home screen to see a simple, text-only list of apps you've opened recently, most recent first — handy for jumping back into what you were just doing without hunting through the full list. A small icon-only button lets you clear the history whenever you want.
@@ -28,8 +28,8 @@ Swipe down from the home screen to see a simple, text-only list of apps you've o
 ### Back button behavior
 The back gesture/button is context-aware: from the app list (or any settings screen) it takes you back a step, eventually landing you on the home screen. From the home screen itself, back does nothing — there's nowhere calmer to go.
 
-### App visibility
-Hide apps you don't want tempting you from the main list (social media, games, anything distracting) without uninstalling them. Hidden apps are still reachable from the last page of the app list whenever you actually need them.
+### Archived apps
+Archive apps you don't want tempting you from the main list (social media, games, anything distracting) without uninstalling them. Archived apps are still reachable from the last page of the app list whenever you actually need them.
 
 ### Rename apps
 Give any app a custom name from Settings. Useful for cutting through marketing names, renaming things in your own language, or just calling an app what you actually think of it as.
@@ -56,7 +56,7 @@ A link at the bottom of Settings pointing to more apps from the same developer.
 
 - **Kotlin** + **Jetpack Compose** for a fully declarative UI — no XML layouts.
 - **AndroidViewModel** + **Kotlin Flows** (`StateFlow`, `combine`) for reactive state management.
-- **SharedPreferences** for lightweight, dependency-free persistence (hidden apps, custom labels, recent apps, Focus Mode state, clock style, list density, lock screen preference).
+- **SharedPreferences** for lightweight, dependency-free persistence (archived apps, custom labels, recent apps, Focus Mode state, clock style, list density, lock screen preference).
 - **AlarmManager** + a `BroadcastReceiver` to drive Focus Mode's schedule reliably in the background.
 - **A foreground `Service` + `NotificationListenerService`** to power the optional custom lock screen and its notification count.
 - No third-party dependencies beyond AndroidX and Compose — kept intentionally lean.
@@ -66,7 +66,7 @@ A link at the bottom of Settings pointing to more apps from the same developer.
 ```
 app/src/main/java/br/com/pilovieira/launcher/
 ├── MainActivity.kt                      # All Compose screens: Home, App List, Recents, Settings, etc.
-├── LauncherViewModel.kt                  # Loads installed apps, custom labels, hidden apps, recents, preferences
+├── LauncherViewModel.kt                  # Loads installed apps, custom labels, archived apps, recents, preferences
 ├── AppInfo.kt                            # App data model
 ├── FocusModeHelper.kt                    # Focus Mode scheduling and ringer-mode logic
 ├── FocusModeReceiver.kt                  # Receives boot/time/alarm broadcasts to reapply Focus Mode

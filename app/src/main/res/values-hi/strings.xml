@@ -13,8 +13,8 @@
     <string name="disabled">अक्षम</string>
     <string name="visible_apps">दिखाई देने वाले ऐप्स</string>
     <string name="all_apps_visible">सभी ऐप्स दिखाई दे रहे हैं</string>
-    <string name="apps_hidden_singular">%1$d ऐप छिपा हुआ है</string>
-    <string name="apps_hidden_plural">%1$d ऐप्स छिपे हुए हैं</string>
+    <string name="apps_hidden_singular">%1$d ऐप संग्रहीत है</string>
+    <string name="apps_hidden_plural">%1$d ऐप्स संग्रहीत हैं</string>
     <string name="edit_arrow">संपादित करें →</string>
     <string name="default_launcher">डिफ़ॉल्ट लॉन्चर</string>
     <string name="currently_default">वर्तमान में डिफ़ॉल्ट लॉन्चर</string>
@@ -23,9 +23,9 @@
     <string name="could_not_open_app">%1$s नहीं खोला जा सका</string>
     <string name="permission_needed_focus_mode">फोकस मोड में रिंगर मोड बदलने के लिए अनुमति आवश्यक है</string>
     <string name="could_not_open_notification_settings">सूचना नीति सेटिंग्स नहीं खोली जा सकीं</string>
-    <string name="hidden_apps">छिपे हुए ऐप्स</string>
-    <string name="no_hidden_apps">कोई छिपा हुआ ऐप नहीं</string>
-    <string name="unhide">दिखाएं</string>
+    <string name="hidden_apps">संग्रहीत ऐप्स</string>
+    <string name="no_hidden_apps">कोई संग्रहीत ऐप नहीं</string>
+    <string name="unhide">संग्रह से निकालें</string>
     <string name="rename_apps">ऐप्स का नाम बदलें</string>
     <string name="rename_apps_desc">अपने ऐप्स को कस्टम नाम दें</string>
     <string name="rename">नाम बदलें</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">आने वाले दिन</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">आज</string>
-    <string name="page_main">मुख्य</string>
-    <string name="page_second">पेज 2</string>
-    <string name="page_hidden">छिपे हुए</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">अप्रयुक्त</string>
+    <string name="page_hidden">संग्रहीत</string>
 </resources>

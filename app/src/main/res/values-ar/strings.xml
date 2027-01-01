@@ -12,8 +12,8 @@
     <string name="disabled">معطّل</string>
     <string name="visible_apps">التطبيقات الظاهرة</string>
     <string name="all_apps_visible">جميع التطبيقات ظاهرة</string>
-    <string name="apps_hidden_singular">تطبيق واحد مخفي (%1$d)</string>
-    <string name="apps_hidden_plural">%1$d تطبيقات مخفية</string>
+    <string name="apps_hidden_singular">تطبيق واحد مؤرشف (%1$d)</string>
+    <string name="apps_hidden_plural">%1$d تطبيقات مؤرشفة</string>
     <string name="edit_arrow">← تعديل</string>
     <string name="default_launcher">المشغّل الافتراضي</string>
     <string name="currently_default">هو حاليًا المشغّل الافتراضي</string>
@@ -22,9 +22,9 @@
     <string name="could_not_open_app">تعذّر فتح %1$s</string>
     <string name="permission_needed_focus_mode">الإذن مطلوب لتغيير وضع النغمة في وضع التركيز</string>
     <string name="could_not_open_notification_settings">تعذّر فتح إعدادات سياسة الإشعارات</string>
-    <string name="hidden_apps">التطبيقات المخفية</string>
-    <string name="no_hidden_apps">لا توجد تطبيقات مخفية</string>
-    <string name="unhide">إظهار</string>
+    <string name="hidden_apps">التطبيقات المؤرشفة</string>
+    <string name="no_hidden_apps">لا توجد تطبيقات مؤرشفة</string>
+    <string name="unhide">إلغاء الأرشفة</string>
     <string name="rename_apps">إعادة تسمية التطبيقات</string>
     <string name="rename_apps_desc">أعطِ تطبيقاتك أسماء مخصصة</string>
     <string name="rename">إعادة تسمية</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">الأيام القادمة</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">اليوم</string>
-    <string name="page_main">الرئيسية</string>
-    <string name="page_second">الصفحة 2</string>
-    <string name="page_hidden">المخفية</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">غير مستخدمة</string>
+    <string name="page_hidden">المؤرشفة</string>
 </resources>

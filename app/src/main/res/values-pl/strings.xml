@@ -13,8 +13,8 @@
     <string name="disabled">Wyłączony</string>
     <string name="visible_apps">Widoczne Aplikacje</string>
     <string name="all_apps_visible">Wszystkie aplikacje widoczne</string>
-    <string name="apps_hidden_singular">%1$d aplikacja ukryta</string>
-    <string name="apps_hidden_plural">%1$d aplikacji ukrytych</string>
+    <string name="apps_hidden_singular">%1$d aplikacja zarchiwizowana</string>
+    <string name="apps_hidden_plural">%1$d aplikacji zarchiwizowanych</string>
     <string name="edit_arrow">Edytuj →</string>
     <string name="default_launcher">Domyślny Launcher</string>
     <string name="currently_default">Obecnie domyślny launcher</string>
@@ -23,9 +23,9 @@
     <string name="could_not_open_app">Nie można otworzyć %1$s</string>
     <string name="permission_needed_focus_mode">Wymagane uprawnienie do zmiany trybu dzwonka w Trybie Skupienia</string>
     <string name="could_not_open_notification_settings">Nie można otworzyć ustawień zasad powiadomień</string>
-    <string name="hidden_apps">Ukryte Aplikacje</string>
-    <string name="no_hidden_apps">Brak ukrytych aplikacji</string>
-    <string name="unhide">Pokaż</string>
+    <string name="hidden_apps">Zarchiwizowane Aplikacje</string>
+    <string name="no_hidden_apps">Brak zarchiwizowanych aplikacji</string>
+    <string name="unhide">Przywróć</string>
     <string name="rename_apps">Zmień Nazwy Aplikacji</string>
     <string name="rename_apps_desc">Nadaj swoim aplikacjom własne nazwy</string>
     <string name="rename">Zmień nazwę</string>
@@ -75,7 +75,7 @@
     <string name="weather_forecast_title">Kolejne dni</string>
     <string name="weather_temp_range">%1$d° / %2$d°</string>
     <string name="weather_today">Dziś</string>
-    <string name="page_main">Główna</string>
-    <string name="page_second">Strona 2</string>
-    <string name="page_hidden">Ukryte</string>
+    <string name="page_main">Pilo Launcher</string>
+    <string name="page_second">Nieużywane</string>
+    <string name="page_hidden">Archiwum</string>
 </resources>
