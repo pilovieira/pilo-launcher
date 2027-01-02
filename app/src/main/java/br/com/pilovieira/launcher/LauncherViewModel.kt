@@ -38,6 +38,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val keySortedListDensity = "key_sorted_list_density"
     private val keyUnsortedListDensity = "key_unsorted_list_density"
     private val keySortByUsage = "key_sort_by_usage"
+    private val keyThemeMode = "key_theme_mode"
     private val keyMainListDensity = "key_main_list_density"
     private val keySortUsedAppsAlphabetically = "key_sort_used_apps_alphabetically"
     private val keyAutoHideUnusedApps = "key_auto_hide_unused_apps"
@@ -94,6 +95,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     private val _archivedListDensity = MutableStateFlow(loadListDensity())
     val archivedListDensity: StateFlow<ListDensity> = _archivedListDensity.asStateFlow()
+
+    private val _themeMode = MutableStateFlow(loadThemeMode())
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     private val _sortByUsageEnabled = MutableStateFlow(prefs.getBoolean(keySortByUsage, false))
     val sortByUsageEnabled: StateFlow<Boolean> = _sortByUsageEnabled.asStateFlow()
@@ -306,6 +310,16 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun setArchivedListDensity(density: ListDensity) {
         _archivedListDensity.value = density
         prefs.edit().putString(keyListDensity, density.name).apply()
+    }
+
+    private fun loadThemeMode(): ThemeMode {
+        val stored = prefs.getString(keyThemeMode, null)
+        return ThemeMode.entries.find { it.name == stored } ?: ThemeMode.SYSTEM
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        _themeMode.value = mode
+        prefs.edit().putString(keyThemeMode, mode.name).apply()
     }
 
     fun setSortByUsageEnabled(enabled: Boolean) {

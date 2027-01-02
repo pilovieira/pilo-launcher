@@ -85,4 +85,8 @@
     <string name="privacy_policy">プライバシーポリシー</string>
     <string name="page_second_off_hint">使用頻度順がオンのときに表示</string>
     <string name="android_settings">Android の設定</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
 </resources>

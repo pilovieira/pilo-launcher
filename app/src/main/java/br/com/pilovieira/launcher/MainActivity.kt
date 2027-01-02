@@ -17,6 +17,11 @@ import android.os.Build
 import android.os.Bundle
 import android.net.Uri
 import android.provider.Settings
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.activity.SystemBarStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.Crossfade
@@ -296,7 +301,26 @@ class MainActivity : ComponentActivity() {
             val autoHiddenAppKeys by viewModel.autoHiddenAppKeys.collectAsState()
             val openCounts by viewModel.openCounts.collectAsState()
 
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            val themeMode by viewModel.themeMode.collectAsState()
+            val darkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            Palette.isDark = darkTheme
+            LaunchedEffect(darkTheme) {
+                // Status and navigation bar icons must contrast with the chosen theme.
+                val transparent = android.graphics.Color.TRANSPARENT
+                val barStyle = if (darkTheme) {
+                    SystemBarStyle.dark(transparent)
+                } else {
+                    SystemBarStyle.light(transparent, transparent)
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+                window.setBackgroundDrawable(ColorDrawable(Palette.background.toArgb()))
+            }
+
+            MaterialTheme(colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()) {
             when (currentScreen) {
                 Screen.HOME -> {
                     BackHandler {
@@ -459,6 +483,8 @@ class MainActivity : ComponentActivity() {
                         onOpenRenameApps = {
                             currentScreen = Screen.RENAME_APPS
                         },
+                        themeMode = themeMode,
+                        onThemeModeChange = { viewModel.setThemeMode(it) },
                         clockStyle = clockStyle,
                         onClockStyleChange = { style ->
                             viewModel.setClockStyle(style)
@@ -835,7 +861,7 @@ fun HomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .pointerInput(Unit) {
                 var totalDrag = 0f
@@ -876,12 +902,12 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .size(6.dp)
-                        .background(Color.White, shape = androidx.compose.foundation.shape.CircleShape)
+                        .background(Palette.foreground, shape = androidx.compose.foundation.shape.CircleShape)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.focus_mode_on),
-                    color = Color(0xFFAAAAAA),
+                    color = Palette.secondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -904,7 +930,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.weather_temperature, weather.temperatureC.toInt()),
-                            color = Color(0xFFAAAAAA),
+                            color = Palette.secondary,
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -924,7 +950,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = weather.cityName,
-                        color = Color(0xFF777777),
+                        color = Palette.dim,
                         fontSize = 13.sp
                     )
                 }
@@ -952,7 +978,7 @@ fun TodayDateText(modifier: Modifier = Modifier) {
 
     Text(
         text = formatted,
-        color = Color(0xFF888888),
+        color = Palette.gray,
         fontSize = 14.sp,
         fontWeight = FontWeight.Medium,
         modifier = modifier
@@ -980,7 +1006,7 @@ fun AnalogClock(modifier: Modifier = Modifier) {
 
         // Clock face
         drawCircle(
-            color = Color.White,
+            color = Palette.foreground,
             radius = radius,
             center = center,
             style = Stroke(width = 3f)
@@ -998,7 +1024,7 @@ fun AnalogClock(modifier: Modifier = Modifier) {
                 y = center.y + (radius - 12f) * sin(angle).toFloat()
             )
             drawLine(
-                color = Color.White,
+                color = Palette.foreground,
                 start = inner,
                 end = outer,
                 strokeWidth = 3f,
@@ -1009,7 +1035,7 @@ fun AnalogClock(modifier: Modifier = Modifier) {
         // Hour hand
         val hourAngle = Math.toRadians(((hour % 12) * 30 + minute * 0.5 - 90).toDouble())
         drawLine(
-            color = Color.White,
+            color = Palette.foreground,
             start = center,
             end = androidx.compose.ui.geometry.Offset(
                 x = center.x + radius * 0.5f * cos(hourAngle).toFloat(),
@@ -1022,7 +1048,7 @@ fun AnalogClock(modifier: Modifier = Modifier) {
         // Minute hand
         val minuteAngle = Math.toRadians((minute * 6 - 90).toDouble())
         drawLine(
-            color = Color.White,
+            color = Palette.foreground,
             start = center,
             end = androidx.compose.ui.geometry.Offset(
                 x = center.x + radius * 0.75f * cos(minuteAngle).toFloat(),
@@ -1035,7 +1061,7 @@ fun AnalogClock(modifier: Modifier = Modifier) {
         // Second hand
         val secondAngle = Math.toRadians((second * 6 - 90).toDouble())
         drawLine(
-            color = Color(0xFFAAAAAA),
+            color = Palette.secondary,
             start = center,
             end = androidx.compose.ui.geometry.Offset(
                 x = center.x + radius * 0.85f * cos(secondAngle).toFloat(),
@@ -1046,7 +1072,7 @@ fun AnalogClock(modifier: Modifier = Modifier) {
         )
 
         // Center dot
-        drawCircle(color = Color.White, radius = 6f, center = center)
+        drawCircle(color = Palette.foreground, radius = 6f, center = center)
     }
 }
 
@@ -1067,7 +1093,7 @@ fun DigitalClock(modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
             text = "$hour:$minute",
-            color = Color.White,
+            color = Palette.foreground,
             fontSize = 56.sp,
             fontWeight = FontWeight.Light
         )
@@ -1085,7 +1111,7 @@ fun SearchIcon(modifier: Modifier = Modifier) {
         )
 
         drawCircle(
-            color = Color.White,
+            color = Palette.foreground,
             radius = lensRadius,
             center = lensCenter,
             style = Stroke(width = strokeWidth)
@@ -1102,7 +1128,7 @@ fun SearchIcon(modifier: Modifier = Modifier) {
         )
 
         drawLine(
-            color = Color.White,
+            color = Palette.foreground,
             start = handleStart,
             end = handleEnd,
             strokeWidth = strokeWidth,
@@ -1131,7 +1157,7 @@ fun SettingsIcon(modifier: Modifier = Modifier) {
                 y = center.y + outerRadius * sin(angle).toFloat()
             )
             drawLine(
-                color = Color.White,
+                color = Palette.foreground,
                 start = start,
                 end = end,
                 strokeWidth = size.minDimension * 0.14f,
@@ -1140,14 +1166,14 @@ fun SettingsIcon(modifier: Modifier = Modifier) {
         }
 
         drawCircle(
-            color = Color.White,
+            color = Palette.foreground,
             radius = outerRadius - toothLength * 0.6f,
             center = center,
             style = Stroke(width = size.minDimension * 0.1f)
         )
 
         drawCircle(
-            color = Color.Black,
+            color = Palette.background,
             radius = innerRadius * 0.55f,
             center = center
         )
@@ -1163,7 +1189,7 @@ fun PilfyIcon(modifier: Modifier = Modifier) {
 
         // Clipboard body
         drawRoundRect(
-            color = Color.White,
+            color = Palette.foreground,
             topLeft = androidx.compose.ui.geometry.Offset(w * 0.16f, h * 0.12f),
             size = androidx.compose.ui.geometry.Size(w * 0.68f, h * 0.78f),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.1f, w * 0.1f),
@@ -1172,7 +1198,7 @@ fun PilfyIcon(modifier: Modifier = Modifier) {
 
         // Clip at the top
         drawRoundRect(
-            color = Color.White,
+            color = Palette.foreground,
             topLeft = androidx.compose.ui.geometry.Offset(w * 0.36f, h * 0.02f),
             size = androidx.compose.ui.geometry.Size(w * 0.28f, h * 0.16f),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.04f, w * 0.04f)
@@ -1182,7 +1208,7 @@ fun PilfyIcon(modifier: Modifier = Modifier) {
         val lineStroke = size.minDimension * 0.08f
         listOf(0.42f, 0.6f, 0.78f).forEach { yFrac ->
             drawLine(
-                color = Color.White,
+                color = Palette.foreground,
                 start = androidx.compose.ui.geometry.Offset(w * 0.3f, h * yFrac),
                 end = androidx.compose.ui.geometry.Offset(w * 0.7f, h * yFrac),
                 strokeWidth = lineStroke,
@@ -1200,7 +1226,7 @@ fun RefreshIcon(modifier: Modifier = Modifier) {
         val stroke = size.minDimension * 0.14f
 
         drawArc(
-            color = Color.White,
+            color = Palette.foreground,
             startAngle = -260f,
             sweepAngle = 260f,
             useCenter = false,
@@ -1221,7 +1247,7 @@ fun RefreshIcon(modifier: Modifier = Modifier) {
             lineTo(tip.x - arrowSize * 0.3f, tip.y + arrowSize)
             close()
         }
-        drawPath(path, color = Color.White)
+        drawPath(path, color = Palette.foreground)
     }
 }
 
@@ -1246,7 +1272,7 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
         val h = size.height
 
         fun drawSun(cx: Float, cy: Float, radius: Float) {
-            drawCircle(color = Color.White, radius = radius, center = androidx.compose.ui.geometry.Offset(cx, cy))
+            drawCircle(color = Palette.foreground, radius = radius, center = androidx.compose.ui.geometry.Offset(cx, cy))
             val rayLength = radius * 0.6f
             val rayStroke = radius * 0.24f
             for (i in 0 until 8) {
@@ -1254,7 +1280,7 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
                 val startR = radius * 1.25f
                 val endR = startR + rayLength
                 drawLine(
-                    color = Color.White,
+                    color = Palette.foreground,
                     start = androidx.compose.ui.geometry.Offset(
                         cx + (startR * cos(angle)).toFloat(),
                         cy + (startR * sin(angle)).toFloat()
@@ -1273,19 +1299,19 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
             val r1 = h * 0.16f * scale
             val r2 = h * 0.13f * scale
             val r3 = h * 0.11f * scale
-            drawCircle(color = Color.White, radius = r1, center = androidx.compose.ui.geometry.Offset(cx, cy))
+            drawCircle(color = Palette.foreground, radius = r1, center = androidx.compose.ui.geometry.Offset(cx, cy))
             drawCircle(
-                color = Color.White,
+                color = Palette.foreground,
                 radius = r2,
                 center = androidx.compose.ui.geometry.Offset(cx - r1 * 1.1f, cy + r1 * 0.35f)
             )
             drawCircle(
-                color = Color.White,
+                color = Palette.foreground,
                 radius = r3,
                 center = androidx.compose.ui.geometry.Offset(cx + r1 * 1.1f, cy + r1 * 0.4f)
             )
             drawRoundRect(
-                color = Color.White,
+                color = Palette.foreground,
                 topLeft = androidx.compose.ui.geometry.Offset(cx - r1 * 1.5f, cy),
                 size = androidx.compose.ui.geometry.Size(r1 * 3f, r1 * 0.9f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(r1 * 0.4f, r1 * 0.4f)
@@ -1303,7 +1329,7 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
                 if (glyph == WeatherGlyph.FOG) {
                     val lineY = h * 0.85f
                     drawLine(
-                        color = Color.White,
+                        color = Palette.foreground,
                         start = androidx.compose.ui.geometry.Offset(w * 0.2f, lineY),
                         end = androidx.compose.ui.geometry.Offset(w * 0.8f, lineY),
                         strokeWidth = h * 0.05f,
@@ -1318,7 +1344,7 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
                 val dropLen = h * 0.16f
                 for (dx in listOf(-0.16f, 0f, 0.16f)) {
                     drawLine(
-                        color = Color.White,
+                        color = Palette.foreground,
                         start = androidx.compose.ui.geometry.Offset(w * (0.5f + dx), dropY),
                         end = androidx.compose.ui.geometry.Offset(w * (0.5f + dx) - dropLen * 0.3f, dropY + dropLen),
                         strokeWidth = dropStroke,
@@ -1332,7 +1358,7 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
                 val dotY = h * 0.78f
                 for (dx in listOf(-0.16f, 0f, 0.16f)) {
                     drawCircle(
-                        color = Color.White,
+                        color = Palette.foreground,
                         radius = dotRadius,
                         center = androidx.compose.ui.geometry.Offset(w * (0.5f + dx), dotY)
                     )
@@ -1349,7 +1375,7 @@ fun WeatherIcon(code: Int, modifier: Modifier = Modifier) {
                     lineTo(w * 0.5f, h * 0.76f)
                     close()
                 }
-                drawPath(path, color = Color.White)
+                drawPath(path, color = Palette.foreground)
             }
         }
     }
@@ -1364,7 +1390,7 @@ fun CarIcon(modifier: Modifier = Modifier) {
 
         // Roof / windshield
         drawRoundRect(
-            color = Color.White,
+            color = Palette.foreground,
             topLeft = androidx.compose.ui.geometry.Offset(w * 0.28f, h * 0.06f),
             size = androidx.compose.ui.geometry.Size(w * 0.44f, h * 0.28f),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.1f, w * 0.1f),
@@ -1373,7 +1399,7 @@ fun CarIcon(modifier: Modifier = Modifier) {
 
         // Body
         drawRoundRect(
-            color = Color.White,
+            color = Palette.foreground,
             topLeft = androidx.compose.ui.geometry.Offset(w * 0.06f, h * 0.32f),
             size = androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.4f),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.14f, w * 0.14f),
@@ -1383,21 +1409,21 @@ fun CarIcon(modifier: Modifier = Modifier) {
         // Headlights
         val headlightRadius = size.minDimension * 0.06f
         val headlightY = h * 0.52f
-        drawCircle(color = Color.White, radius = headlightRadius, center = androidx.compose.ui.geometry.Offset(w * 0.2f, headlightY))
-        drawCircle(color = Color.White, radius = headlightRadius, center = androidx.compose.ui.geometry.Offset(w * 0.8f, headlightY))
+        drawCircle(color = Palette.foreground, radius = headlightRadius, center = androidx.compose.ui.geometry.Offset(w * 0.2f, headlightY))
+        drawCircle(color = Palette.foreground, radius = headlightRadius, center = androidx.compose.ui.geometry.Offset(w * 0.8f, headlightY))
 
         // Wheels peeking out at the bottom
         val wheelWidth = w * 0.16f
         val wheelHeight = h * 0.14f
         val wheelY = h * 0.66f
         drawRoundRect(
-            color = Color.White,
+            color = Palette.foreground,
             topLeft = androidx.compose.ui.geometry.Offset(w * 0.1f, wheelY),
             size = androidx.compose.ui.geometry.Size(wheelWidth, wheelHeight),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.03f, w * 0.03f)
         )
         drawRoundRect(
-            color = Color.White,
+            color = Palette.foreground,
             topLeft = androidx.compose.ui.geometry.Offset(w * 0.74f, wheelY),
             size = androidx.compose.ui.geometry.Size(wheelWidth, wheelHeight),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.03f, w * 0.03f)
@@ -1455,7 +1481,7 @@ fun LauncherScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
     ) {
         Column(
             modifier = Modifier
@@ -1475,7 +1501,7 @@ fun LauncherScreen(
                         .clip(RoundedCornerShape(10.dp))
                         .border(
                             width = 1.dp,
-                            color = Color(0xFF333333),
+                            color = Palette.outline,
                             shape = RoundedCornerShape(10.dp)
                         )
                         .clickable(onClick = onOpenCarMode),
@@ -1490,7 +1516,7 @@ fun LauncherScreen(
                 ) { title ->
                     Text(
                         text = title,
-                        color = Color.White,
+                        color = Palette.foreground,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -1503,7 +1529,7 @@ fun LauncherScreen(
                         .clip(RoundedCornerShape(10.dp))
                         .border(
                             width = 1.dp,
-                            color = Color(0xFF333333),
+                            color = Palette.outline,
                             shape = RoundedCornerShape(10.dp)
                         )
                         .clickable(onClick = onOpenSettings),
@@ -1531,7 +1557,7 @@ fun LauncherScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.no_apps_to_show),
-                                color = Color.White,
+                                color = Palette.foreground,
                                 fontSize = 16.sp
                             )
                         }
@@ -1570,7 +1596,7 @@ fun LauncherScreen(
                     .fillMaxWidth()
                     .padding(16.dp),
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFF1E1E1E)
+                color = Palette.surfaceRaised
             ) {
                 Row(
                     modifier = Modifier
@@ -1580,15 +1606,15 @@ fun LauncherScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.set_as_default_launcher),
-                        color = Color.White,
+                        color = Palette.foreground,
                         fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
                     )
                     Button(
                         onClick = onSetDefaultClick,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color.Black
+                            containerColor = Palette.foreground,
+                            contentColor = Palette.background
                         ),
                         shape = RoundedCornerShape(8.dp)
                     ) {
@@ -1753,6 +1779,8 @@ fun SettingsScreen(
     hiddenAppsCount: Int,
     onOpenAppVisibility: () -> Unit,
     onOpenRenameApps: () -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
     clockStyle: ClockStyle,
     onClockStyleChange: (ClockStyle) -> Unit,
     mainListDensity: ListDensity,
@@ -1774,7 +1802,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
             .verticalScroll(rememberScrollState())
@@ -1788,14 +1816,14 @@ fun SettingsScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onBackClick)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.settings),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -1811,9 +1839,9 @@ fun SettingsScreen(
                 .padding(vertical = 8.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Transparent,
-                contentColor = Color.White
+                contentColor = Palette.foreground
             ),
-            border = BorderStroke(1.dp, Color(0xFF333333)),
+            border = BorderStroke(1.dp, Palette.outline),
             shape = RoundedCornerShape(8.dp)
         ) {
             Text(
@@ -1946,7 +1974,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.auto_car_mode_device),
-                        color = Color.White,
+                        color = Palette.foreground,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1957,14 +1985,14 @@ fun SettingsScreen(
                         } else {
                             autoCarDevices.joinToString(", ") { it.name }
                         },
-                        color = Color.Gray,
+                        color = Palette.gray,
                         fontSize = 13.sp
                     )
                 }
 
                 Text(
                     text = stringResource(R.string.edit_arrow),
-                    color = Color.White,
+                    color = Palette.foreground,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -1981,22 +2009,22 @@ fun SettingsScreen(
 
                 AlertDialog(
                     onDismissRequest = { showDevicePicker = false },
-                    containerColor = Color.Black,
-                    titleContentColor = Color.White,
-                    textContentColor = Color.White,
+                    containerColor = Palette.background,
+                    titleContentColor = Palette.foreground,
+                    textContentColor = Palette.foreground,
                     title = { Text(stringResource(R.string.auto_car_mode_device)) },
                     text = {
                         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                             Text(
                                 text = stringResource(R.string.auto_car_mode_device_desc),
-                                color = Color.Gray,
+                                color = Palette.gray,
                                 fontSize = 13.sp,
                                 modifier = Modifier.padding(bottom = 8.dp)
                             )
                             if (bondedDevices.isEmpty()) {
                                 Text(
                                     text = stringResource(R.string.auto_car_mode_no_paired_devices),
-                                    color = Color.Gray,
+                                    color = Palette.gray,
                                     fontSize = 13.sp,
                                     modifier = Modifier.padding(vertical = 10.dp)
                                 )
@@ -2019,14 +2047,14 @@ fun SettingsScreen(
                                             onToggleAutoCarDevice(device.address, name, newChecked)
                                         },
                                         colors = androidx.compose.material3.CheckboxDefaults.colors(
-                                            checkedColor = Color.White,
-                                            checkmarkColor = Color.Black,
-                                            uncheckedColor = Color.Gray
+                                            checkedColor = Palette.foreground,
+                                            checkmarkColor = Palette.background,
+                                            uncheckedColor = Palette.gray
                                         )
                                     )
                                     Text(
                                         text = name,
-                                        color = Color.White,
+                                        color = Palette.foreground,
                                         modifier = Modifier.padding(start = 8.dp)
                                     )
                                 }
@@ -2045,8 +2073,31 @@ fun SettingsScreen(
         SettingsSection(stringResource(R.string.section_general))
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Text(
+                text = stringResource(R.string.theme),
+                color = Palette.foreground,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(
+                    ThemeMode.SYSTEM to R.string.theme_system,
+                    ThemeMode.LIGHT to R.string.theme_light,
+                    ThemeMode.DARK to R.string.theme_dark
+                ).forEach { (mode, label) ->
+                    ClockStyleOption(
+                        label = stringResource(label),
+                        selected = themeMode == mode,
+                        onClick = { onThemeModeChange(mode) }
+                    )
+                }
+            }
+        }
+
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            Text(
                 text = stringResource(R.string.clock_style),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -2078,9 +2129,9 @@ fun SettingsScreen(
         if (showLanguageDialog) {
             AlertDialog(
                 onDismissRequest = { showLanguageDialog = false },
-                containerColor = Color.Black,
-                titleContentColor = Color.White,
-                textContentColor = Color.White,
+                containerColor = Palette.background,
+                titleContentColor = Palette.foreground,
+                textContentColor = Palette.foreground,
                 title = { Text(stringResource(R.string.language)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -2102,13 +2153,13 @@ fun SettingsScreen(
                                         showLanguageDialog = false
                                     },
                                     colors = androidx.compose.material3.RadioButtonDefaults.colors(
-                                        selectedColor = Color.White,
-                                        unselectedColor = Color.Gray
+                                        selectedColor = Palette.foreground,
+                                        unselectedColor = Palette.gray
                                     )
                                 )
                                 Text(
                                     text = language.label,
-                                    color = Color.White,
+                                    color = Palette.foreground,
                                     modifier = Modifier.padding(start = 8.dp)
                                 )
                             }
@@ -2152,11 +2203,11 @@ fun SettingsScreen(
 private fun SettingsSection(title: String) {
     HorizontalDivider(
         modifier = Modifier.padding(top = 12.dp),
-        color = Color(0xFF222222)
+        color = Palette.divider
     )
     Text(
         text = title.uppercase(),
-        color = Color(0xFF888888),
+        color = Palette.gray,
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
@@ -2169,13 +2220,13 @@ private fun SettingLabel(title: String, description: String?, modifier: Modifier
     Column(modifier = modifier) {
         Text(
             text = title,
-            color = Color.White,
+            color = Palette.foreground,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold
         )
         if (description != null) {
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = description, color = Color.Gray, fontSize = 13.sp)
+            Text(text = description, color = Palette.gray, fontSize = 13.sp)
         }
     }
 }
@@ -2199,10 +2250,10 @@ private fun SwitchSetting(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.Black,
-                checkedTrackColor = Color.White,
-                uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = Color(0xFF333333),
+                checkedThumbColor = Palette.background,
+                checkedTrackColor = Palette.foreground,
+                uncheckedThumbColor = Palette.foreground,
+                uncheckedTrackColor = Palette.outline,
                 uncheckedBorderColor = Color.Transparent
             )
         )
@@ -2226,7 +2277,7 @@ private fun LinkSetting(
         SettingLabel(title, description, Modifier.weight(1f))
         if (trailing != null) {
             Spacer(modifier = Modifier.width(16.dp))
-            Text(text = trailing, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(text = trailing, color = Palette.foreground, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -2274,14 +2325,14 @@ fun ClockStyleOption(
             .clickable(onClick = onClick)
             .border(
                 width = 1.dp,
-                color = if (selected) Color.White else Color(0xFF333333),
+                color = if (selected) Palette.foreground else Palette.outline,
                 shape = RoundedCornerShape(8.dp)
             )
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Text(
             text = label,
-            color = if (selected) Color.White else Color(0xFFAAAAAA),
+            color = if (selected) Palette.foreground else Palette.secondary,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
@@ -2299,7 +2350,7 @@ fun AppVisibilityScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -2312,14 +2363,14 @@ fun AppVisibilityScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onBackClick)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.visible_apps),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -2329,7 +2380,7 @@ fun AppVisibilityScreen(
 
         Text(
             text = stringResource(R.string.choose_visible_apps_desc),
-            color = Color.Gray,
+            color = Palette.gray,
             fontSize = 13.sp,
             modifier = Modifier.padding(bottom = 12.dp)
         )
@@ -2356,12 +2407,12 @@ fun AppVisibilityScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = app.label,
-                            color = Color.White,
+                            color = Palette.foreground,
                             fontSize = 16.sp
                         )
                         Text(
                             text = app.packageName,
-                            color = Color.Gray,
+                            color = Palette.gray,
                             fontSize = 11.sp
                         )
                     }
@@ -2372,17 +2423,17 @@ fun AppVisibilityScreen(
                             onToggleVisibility(app, checked)
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.Black,
-                            checkedTrackColor = Color.White,
-                            uncheckedThumbColor = Color.White,
-                            uncheckedTrackColor = Color(0xFF333333),
+                            checkedThumbColor = Palette.background,
+                            checkedTrackColor = Palette.foreground,
+                            uncheckedThumbColor = Palette.foreground,
+                            uncheckedTrackColor = Palette.outline,
                             uncheckedBorderColor = Color.Transparent
                         )
                     )
                 }
 
                 HorizontalDivider(
-                    color = Color(0xFF1E1E1E),
+                    color = Palette.surfaceRaised,
                     thickness = 0.5.dp
                 )
             }
@@ -2416,7 +2467,7 @@ fun CarModeAppIcon(app: AppInfo, modifier: Modifier = Modifier) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Text(
                 text = app.label.take(1).uppercase(),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -2489,7 +2540,7 @@ fun CarModeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -2501,20 +2552,20 @@ fun CarModeScreen(
         ) {
             Text(
                 text = stringResource(R.string.car_mode),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
             Box(
                 modifier = Modifier
-                    .border(width = 1.dp, color = Color(0xFF333333), shape = RoundedCornerShape(10.dp))
+                    .border(width = 1.dp, color = Palette.outline, shape = RoundedCornerShape(10.dp))
                     .clickable(onClick = onExitCarMode)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = stringResource(R.string.car_mode_close),
-                    color = Color.White,
+                    color = Palette.foreground,
                     fontSize = 14.sp
                 )
             }
@@ -2627,9 +2678,9 @@ private fun CarModeSlotActionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.Black,
-        titleContentColor = Color.White,
-        textContentColor = Color.White,
+        containerColor = Palette.background,
+        titleContentColor = Palette.foreground,
+        textContentColor = Palette.foreground,
         title = { Text(stringResource(R.string.car_mode_slot_title)) },
         text = {
             Column {
@@ -2659,7 +2710,7 @@ private fun CarModeSlotActionDialog(
 }
 
 @Composable
-private fun CarModeActionRow(label: String, onClick: () -> Unit, color: Color = Color.White) {
+private fun CarModeActionRow(label: String, onClick: () -> Unit, color: Color = Palette.foreground) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -2682,7 +2733,7 @@ private fun CarModeCell(
 ) {
     Box(
         modifier = modifier
-            .border(width = 1.dp, color = Color(0xFF333333), shape = RoundedCornerShape(12.dp))
+            .border(width = 1.dp, color = Palette.outline, shape = RoundedCornerShape(12.dp))
     ) {
         when (content) {
             is CarModeSlotContent.Widget -> {
@@ -2730,7 +2781,7 @@ private fun CarModeCell(
                 ) {
                     Text(
                         text = "+",
-                        color = Color(0xFF555555),
+                        color = Palette.faint,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -2750,7 +2801,7 @@ private fun CarModeWidgetView(
     val info = remember(appWidgetId) { runCatching { appWidgetManager.getAppWidgetInfo(appWidgetId) }.getOrNull() }
     if (info == null) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Text(text = "!", color = Color.Gray, fontSize = 20.sp)
+            Text(text = "!", color = Palette.gray, fontSize = 20.sp)
         }
         return
     }
@@ -2823,7 +2874,7 @@ private fun CarModeWidgetPickerScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -2835,14 +2886,14 @@ private fun CarModeWidgetPickerScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onCancel)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.car_mode_choose_widget),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -2854,7 +2905,7 @@ private fun CarModeWidgetPickerScreen(
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.car_mode_no_widgets_found),
-                    color = Color.Gray,
+                    color = Palette.gray,
                     fontSize = 16.sp
                 )
             }
@@ -2884,19 +2935,19 @@ private fun CarModeWidgetPickerScreen(
                                 provider = provider,
                                 modifier = Modifier
                                     .size(56.dp)
-                                    .background(Color(0xFF111111), RoundedCornerShape(8.dp))
+                                    .background(Palette.surface, RoundedCornerShape(8.dp))
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(text = label, color = Color.White, fontSize = 16.sp)
+                                Text(text = label, color = Palette.foreground, fontSize = 16.sp)
                                 Text(
                                     text = provider.provider.packageName,
-                                    color = Color.Gray,
+                                    color = Palette.gray,
                                     fontSize = 12.sp
                                 )
                             }
                         }
-                        HorizontalDivider(color = Color(0xFF1E1E1E), thickness = 0.5.dp)
+                        HorizontalDivider(color = Palette.surfaceRaised, thickness = 0.5.dp)
                     }
                 }
             }
@@ -2919,7 +2970,7 @@ private fun CarModePickerScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -2931,14 +2982,14 @@ private fun CarModePickerScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onCancel)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.car_mode_choose_app),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -2964,11 +3015,11 @@ private fun CarModePickerScreen(
                     ) {
                         Text(
                             text = app.label,
-                            color = Color.White,
+                            color = Palette.foreground,
                             fontSize = 16.sp
                         )
                     }
-                    HorizontalDivider(color = Color(0xFF1E1E1E), thickness = 0.5.dp)
+                    HorizontalDivider(color = Palette.surfaceRaised, thickness = 0.5.dp)
                 }
             }
         }
@@ -2987,7 +3038,7 @@ fun WeatherDetailsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -2999,14 +3050,14 @@ fun WeatherDetailsScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onBackClick)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.weather_details_title),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -3022,7 +3073,7 @@ fun WeatherDetailsScreen(
                     } else {
                         stringResource(R.string.weather_details_unavailable)
                     },
-                    color = Color.Gray,
+                    color = Palette.gray,
                     fontSize = 16.sp
                 )
             }
@@ -3035,7 +3086,7 @@ fun WeatherDetailsScreen(
                 if (details.cityName != null) {
                     Text(
                         text = details.cityName,
-                        color = Color.White,
+                        color = Palette.foreground,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -3047,14 +3098,14 @@ fun WeatherDetailsScreen(
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = stringResource(R.string.weather_temperature, details.temperatureC.toInt()),
-                        color = Color.White,
+                        color = Palette.foreground,
                         fontSize = 44.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = stringResource(R.string.weather_feels_like, details.feelsLikeC.toInt()),
-                    color = Color.Gray,
+                    color = Palette.gray,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -3083,7 +3134,7 @@ fun WeatherDetailsScreen(
 
                 Text(
                     text = stringResource(R.string.weather_forecast_title),
-                    color = Color.White,
+                    color = Palette.foreground,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -3100,7 +3151,7 @@ fun WeatherDetailsScreen(
                     ) {
                         Text(
                             text = weatherDayLabel(day.date, index, todayLabel),
-                            color = Color.White,
+                            color = Palette.foreground,
                             fontSize = 14.sp,
                             modifier = Modifier.width(56.dp)
                         )
@@ -3118,11 +3169,11 @@ fun WeatherDetailsScreen(
                                 day.tempMinC.toInt(),
                                 day.tempMaxC.toInt()
                             ),
-                            color = Color(0xFFAAAAAA),
+                            color = Palette.secondary,
                             fontSize = 14.sp
                         )
                     }
-                    HorizontalDivider(color = Color(0xFF1E1E1E), thickness = 0.5.dp)
+                    HorizontalDivider(color = Palette.surfaceRaised, thickness = 0.5.dp)
                 }
 
                 if (hasLocation) {
@@ -3133,7 +3184,7 @@ fun WeatherDetailsScreen(
                             .fillMaxWidth()
                             .border(
                                 width = 1.dp,
-                                color = Color(0xFF333333),
+                                color = Palette.outline,
                                 shape = RoundedCornerShape(10.dp)
                             )
                             .clip(RoundedCornerShape(10.dp))
@@ -3144,13 +3195,13 @@ fun WeatherDetailsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.weather_storm_radar),
-                            color = Color.White,
+                            color = Palette.foreground,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = "→",
-                            color = Color.White,
+                            color = Palette.foreground,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -3173,7 +3224,7 @@ fun WeatherRadarScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
     ) {
         Row(
@@ -3184,14 +3235,14 @@ fun WeatherRadarScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onBackClick)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.weather_storm_radar),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -3236,9 +3287,9 @@ fun WeatherRadarScreen(
 @Composable
 private fun WeatherStatTile(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = value, color = Palette.foreground, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = label, color = Color.Gray, fontSize = 12.sp)
+        Text(text = label, color = Palette.gray, fontSize = 12.sp)
     }
 }
 
@@ -3274,7 +3325,7 @@ fun HiddenAppsScreen(
             ) {
                 Text(
                     text = stringResource(R.string.no_hidden_apps),
-                    color = Color.Gray,
+                    color = Palette.gray,
                     fontSize = 16.sp
                 )
             }
@@ -3342,7 +3393,7 @@ fun RenameAppsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Palette.background)
             .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -3354,14 +3405,14 @@ fun RenameAppsScreen(
         ) {
             Text(
                 text = stringResource(R.string.back),
-                color = Color.Gray,
+                color = Palette.gray,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable(onClick = onBackClick)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(R.string.rename_apps),
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -3371,7 +3422,7 @@ fun RenameAppsScreen(
 
         Text(
             text = stringResource(R.string.rename_apps_desc),
-            color = Color.Gray,
+            color = Palette.gray,
             fontSize = 13.sp,
             modifier = Modifier.padding(bottom = 12.dp)
         )
@@ -3395,19 +3446,19 @@ fun RenameAppsScreen(
                 ) {
                     Text(
                         text = app.label,
-                        color = Color.White,
+                        color = Palette.foreground,
                         fontSize = 16.sp,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = stringResource(R.string.rename),
-                        color = Color(0xFFAAAAAA),
+                        color = Palette.secondary,
                         fontSize = 13.sp
                     )
                 }
 
                 HorizontalDivider(
-                    color = Color(0xFF1E1E1E),
+                    color = Palette.surfaceRaised,
                     thickness = 0.5.dp
                 )
             }
@@ -3483,19 +3534,19 @@ fun AppListItem(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = app.label,
-                color = Color.White,
+                color = Palette.foreground,
                 fontSize = fontSize
             )
             if (isAutoHidden) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
-                        .background(Color(0xFF333333), shape = RoundedCornerShape(4.dp))
+                        .background(Palette.outline, shape = RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.auto_hidden_badge),
-                        color = Color.Gray,
+                        color = Palette.gray,
                         fontSize = 11.sp
                     )
                 }

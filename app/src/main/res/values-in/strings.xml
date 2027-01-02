@@ -85,4 +85,8 @@
     <string name="privacy_policy">Kebijakan privasi</string>
     <string name="page_second_off_hint">Muncul jika urut berdasarkan pemakaian aktif</string>
     <string name="android_settings">Setelan Android</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
 </resources>

@@ -85,4 +85,8 @@
     <string name="privacy_policy">개인정보처리방침</string>
     <string name="page_second_off_hint">사용량순 정렬이 켜지면 표시</string>
     <string name="android_settings">Android 설정</string>
+    <string name="theme">테마</string>
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">밝게</string>
+    <string name="theme_dark">어둡게</string>
 </resources>

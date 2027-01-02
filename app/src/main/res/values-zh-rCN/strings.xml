@@ -85,4 +85,8 @@
     <string name="privacy_policy">隐私权政策</string>
     <string name="page_second_off_hint">开启按使用情况排序后显示</string>
     <string name="android_settings">Android 设置</string>
+    <string name="theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
 </resources>

@@ -97,4 +97,8 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="page_second_off_hint">Shown when “Sort by usage” is on</string>
     <string name="android_settings">Android settings</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

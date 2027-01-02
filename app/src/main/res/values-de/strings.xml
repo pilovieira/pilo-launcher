@@ -85,4 +85,8 @@
     <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="page_second_off_hint">Sichtbar, wenn nach Nutzung sortiert wird</string>
     <string name="android_settings">Android-Einstellungen</string>
+    <string name="theme">Design</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
 </resources>

@@ -85,4 +85,8 @@
     <string name="privacy_policy">Политика конфиденциальности</string>
     <string name="page_second_off_hint">Видна при сортировке по использованию</string>
     <string name="android_settings">Настройки Android</string>
+    <string name="theme">Тема</string>
+    <string name="theme_system">Система</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
 </resources>

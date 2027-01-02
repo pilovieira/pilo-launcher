@@ -43,6 +43,9 @@ A simple prompt (and one-tap action) to set Pilo Launcher as your device's home 
 ### Clock style
 Choose between an analog or digital clock from Settings — applies to both the home screen and the custom lock screen.
 
+### Theme
+Light, dark, or follow the system (the default), chosen in Settings.
+
 ### App list size
 Choose between a compact or normal row height for the app list, from Settings.
 

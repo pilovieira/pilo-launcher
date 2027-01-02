@@ -85,4 +85,8 @@
     <string name="privacy_policy">Política de privacidad</string>
     <string name="page_second_off_hint">Aparece con “Ordenar por uso” activado</string>
     <string name="android_settings">Ajustes de Android</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
 </resources>

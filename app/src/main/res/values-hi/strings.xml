@@ -85,4 +85,8 @@
     <string name="privacy_policy">निजता नीति</string>
     <string name="page_second_off_hint">उपयोग के अनुसार क्रम चालू होने पर दिखता है</string>
     <string name="android_settings">Android सेटिंग</string>
+    <string name="theme">थीम</string>
+    <string name="theme_system">सिस्टम</string>
+    <string name="theme_light">हल्का</string>
+    <string name="theme_dark">गहरा</string>
 </resources>

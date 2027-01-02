@@ -85,4 +85,8 @@
     <string name="privacy_policy">Gizlilik politikası</string>
     <string name="page_second_off_hint">Kullanıma göre sıralama açıkken görünür</string>
     <string name="android_settings">Android ayarları</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
 </resources>

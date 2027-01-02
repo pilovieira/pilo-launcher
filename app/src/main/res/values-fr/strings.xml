@@ -85,4 +85,8 @@
     <string name="privacy_policy">Politique de confidentialité</string>
     <string name="page_second_off_hint">Visible si le tri par usage est activé</string>
     <string name="android_settings">Paramètres Android</string>
+    <string name="theme">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
 </resources>

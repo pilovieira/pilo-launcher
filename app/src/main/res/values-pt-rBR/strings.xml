@@ -96,5 +96,9 @@
     <string name="sort_used_apps_alphabetically">Principais em ordem alfabética</string>
     <string name="sort_used_apps_alphabetically_desc">Ordena a página principal pelo nome, e não pelo uso</string>
     <string name="android_settings">Configurações do Android</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
 </resources>
 

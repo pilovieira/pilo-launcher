@@ -85,4 +85,8 @@
     <string name="privacy_policy">سياسة الخصوصية</string>
     <string name="page_second_off_hint">تظهر عند تفعيل الترتيب حسب الاستخدام</string>
     <string name="android_settings">إعدادات Android</string>
+    <string name="theme">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
 </resources>
