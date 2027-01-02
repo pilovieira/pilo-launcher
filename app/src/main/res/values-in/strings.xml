@@ -89,4 +89,9 @@
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>
+    <string name="clock_wallpaper">Gambar latar jam</string>
+    <string name="clock_wallpaper_none">Tidak ada gambar</string>
+    <string name="clock_wallpaper_set">Gambar dipasang</string>
+    <string name="remove_wallpaper">Hapus gambar latar</string>
+    <string name="could_not_load_image">Gambar tidak dapat dibuka</string>
 </resources>

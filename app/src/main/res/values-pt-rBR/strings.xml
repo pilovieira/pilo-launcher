@@ -100,5 +100,10 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
+    <string name="clock_wallpaper">Imagem de fundo do relógio</string>
+    <string name="clock_wallpaper_none">Nenhuma imagem</string>
+    <string name="clock_wallpaper_set">Imagem definida</string>
+    <string name="remove_wallpaper">Remover imagem de fundo</string>
+    <string name="could_not_load_image">Não foi possível abrir a imagem</string>
 </resources>
 

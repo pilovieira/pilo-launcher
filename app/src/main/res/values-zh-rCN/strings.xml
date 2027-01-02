@@ -89,4 +89,9 @@
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
+    <string name="clock_wallpaper">时钟背景图片</string>
+    <string name="clock_wallpaper_none">无图片</string>
+    <string name="clock_wallpaper_set">已设置图片</string>
+    <string name="remove_wallpaper">移除背景图片</string>
+    <string name="could_not_load_image">无法打开图片</string>
 </resources>

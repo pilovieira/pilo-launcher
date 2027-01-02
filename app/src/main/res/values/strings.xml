@@ -101,4 +101,9 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="clock_wallpaper">Clock background image</string>
+    <string name="clock_wallpaper_none">No image</string>
+    <string name="clock_wallpaper_set">Image set</string>
+    <string name="remove_wallpaper">Remove background image</string>
+    <string name="could_not_load_image">Could not open the image</string>
 </resources>

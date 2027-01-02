@@ -89,4 +89,9 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
+    <string name="clock_wallpaper">Immagine di sfondo dell’orologio</string>
+    <string name="clock_wallpaper_none">Nessuna immagine</string>
+    <string name="clock_wallpaper_set">Immagine impostata</string>
+    <string name="remove_wallpaper">Rimuovi immagine di sfondo</string>
+    <string name="could_not_load_image">Impossibile aprire l’immagine</string>
 </resources>

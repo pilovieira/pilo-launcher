@@ -18,6 +18,9 @@ import android.os.Bundle
 import android.net.Uri
 import android.provider.Settings
 import android.graphics.drawable.ColorDrawable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -136,6 +139,7 @@ class MainActivity : ComponentActivity() {
 
     private var currentScreen by mutableStateOf(Screen.LAUNCHER)
     private var homePressCount by mutableStateOf(0)
+    private var clockWallpaper by mutableStateOf<Bitmap?>(null)
     private var isDefault by mutableStateOf(false)
     private var isFocusMode by mutableStateOf(false)
     private var carModeEnabled by mutableStateOf(false)
@@ -217,6 +221,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val wallpaperPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            val bitmap = withContext(Dispatchers.IO) { ClockWallpaper.save(applicationContext, uri) }
+            if (bitmap != null) {
+                clockWallpaper = bitmap
+            } else {
+                Toast.makeText(this@MainActivity, R.string.could_not_load_image, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -278,6 +296,10 @@ class MainActivity : ComponentActivity() {
             currentScreen = Screen.CAR_MODE
         }
 
+        lifecycleScope.launch {
+            clockWallpaper = withContext(Dispatchers.IO) { ClockWallpaper.load(applicationContext) }
+        }
+
         weather = WeatherHelper.getCached(this)
         if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
@@ -329,6 +351,7 @@ class MainActivity : ComponentActivity() {
                     HomeScreen(
                         isFocusMode = isFocusMode,
                         clockStyle = clockStyle,
+                        wallpaper = clockWallpaper,
                         weather = weather,
                         weatherRefreshing = weatherRefreshing,
                         onRefreshWeather = { refreshWeather(force = true) },
@@ -482,6 +505,16 @@ class MainActivity : ComponentActivity() {
                         },
                         onOpenRenameApps = {
                             currentScreen = Screen.RENAME_APPS
+                        },
+                        hasWallpaper = clockWallpaper != null,
+                        onChooseWallpaper = {
+                            wallpaperPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        onRemoveWallpaper = {
+                            ClockWallpaper.clear(applicationContext)
+                            clockWallpaper = null
                         },
                         themeMode = themeMode,
                         onThemeModeChange = { viewModel.setThemeMode(it) },
@@ -851,6 +884,7 @@ class MainActivity : ComponentActivity() {
 fun HomeScreen(
     isFocusMode: Boolean,
     clockStyle: ClockStyle,
+    wallpaper: Bitmap?,
     weather: WeatherData?,
     weatherRefreshing: Boolean,
     onRefreshWeather: () -> Unit,
@@ -858,11 +892,13 @@ fun HomeScreen(
     onSwipeUp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Grey captions get lost over a picture, so they use the full-contrast color there.
+    val hasWallpaper = wallpaper != null
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Palette.background)
-            .systemBarsPadding()
             .pointerInput(Unit) {
                 var totalDrag = 0f
                 detectVerticalDragGestures(
@@ -880,79 +916,97 @@ fun HomeScreen(
                 )
             }
     ) {
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            TodayDateText()
-            Spacer(modifier = Modifier.height(16.dp))
-            when (clockStyle) {
-                ClockStyle.ANALOG -> AnalogClock(modifier = Modifier.size(220.dp))
-                ClockStyle.DIGITAL -> DigitalClock()
-            }
-        }
-
-        if (isFocusMode) {
-            Row(
+        if (wallpaper != null) {
+            Image(
+                bitmap = wallpaper.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            // A veil of the theme's background keeps the clock readable over any picture.
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 24.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .background(Palette.foreground, shape = androidx.compose.foundation.shape.CircleShape)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.focus_mode_on),
-                    color = Palette.secondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
+                    .fillMaxSize()
+                    .background(Palette.background.copy(alpha = 0.4f))
+            )
         }
 
-        if (weather != null) {
+        // The picture reaches behind the system bars; the content does not.
+        Box(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 32.dp),
+                modifier = Modifier.align(Alignment.Center),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        modifier = Modifier.clickable(onClick = onOpenWeatherDetails),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        WeatherIcon(code = weather.weatherCode, modifier = Modifier.size(32.dp))
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.weather_temperature, weather.temperatureC.toInt()),
-                            color = Palette.secondary,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
+                TodayDateText(color = if (hasWallpaper) Palette.foreground else Palette.gray)
+                Spacer(modifier = Modifier.height(16.dp))
+                when (clockStyle) {
+                    ClockStyle.ANALOG -> AnalogClock(modifier = Modifier.size(220.dp))
+                    ClockStyle.DIGITAL -> DigitalClock()
+                }
+            }
+
+            if (isFocusMode) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Box(
                         modifier = Modifier
-                            .size(28.dp)
-                            .alpha(if (weatherRefreshing) 0.4f else 1f)
-                            .clickable(enabled = !weatherRefreshing, onClick = onRefreshWeather),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        RefreshIcon(modifier = Modifier.size(18.dp))
-                    }
-                }
-                if (weather.cityName != null) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = weather.cityName,
-                        color = Palette.dim,
-                        fontSize = 13.sp
+                            .size(6.dp)
+                            .background(Palette.foreground, shape = androidx.compose.foundation.shape.CircleShape)
                     )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.focus_mode_on),
+                        color = Palette.secondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+
+            if (weather != null) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.clickable(onClick = onOpenWeatherDetails),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            WeatherIcon(code = weather.weatherCode, modifier = Modifier.size(32.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(R.string.weather_temperature, weather.temperatureC.toInt()),
+                                color = if (hasWallpaper) Palette.foreground else Palette.secondary,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .alpha(if (weatherRefreshing) 0.4f else 1f)
+                                .clickable(enabled = !weatherRefreshing, onClick = onRefreshWeather),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            RefreshIcon(modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    if (weather.cityName != null) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = weather.cityName,
+                            color = if (hasWallpaper) Palette.foreground else Palette.dim,
+                            fontSize = 13.sp
+                        )
+                    }
                 }
             }
         }
@@ -960,7 +1014,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun TodayDateText(modifier: Modifier = Modifier) {
+fun TodayDateText(color: Color, modifier: Modifier = Modifier) {
     var now by remember { mutableStateOf(Calendar.getInstance()) }
 
     LaunchedEffect(Unit) {
@@ -978,7 +1032,7 @@ fun TodayDateText(modifier: Modifier = Modifier) {
 
     Text(
         text = formatted,
-        color = Palette.gray,
+        color = color,
         fontSize = 14.sp,
         fontWeight = FontWeight.Medium,
         modifier = modifier
@@ -1779,6 +1833,9 @@ fun SettingsScreen(
     hiddenAppsCount: Int,
     onOpenAppVisibility: () -> Unit,
     onOpenRenameApps: () -> Unit,
+    hasWallpaper: Boolean,
+    onChooseWallpaper: () -> Unit,
+    onRemoveWallpaper: () -> Unit,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     clockStyle: ClockStyle,
@@ -2114,6 +2171,21 @@ fun SettingsScreen(
                     onClick = { onClockStyleChange(ClockStyle.DIGITAL) }
                 )
             }
+        }
+
+        LinkSetting(
+            title = stringResource(R.string.clock_wallpaper),
+            description = stringResource(
+                if (hasWallpaper) R.string.clock_wallpaper_set else R.string.clock_wallpaper_none
+            ),
+            trailing = stringResource(R.string.edit_arrow),
+            onClick = onChooseWallpaper
+        )
+        if (hasWallpaper) {
+            LinkSetting(
+                title = stringResource(R.string.remove_wallpaper),
+                onClick = onRemoveWallpaper
+            )
         }
 
         var showLanguageDialog by remember { mutableStateOf(false) }

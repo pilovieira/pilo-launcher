@@ -89,4 +89,9 @@
     <string name="theme_system">सिस्टम</string>
     <string name="theme_light">हल्का</string>
     <string name="theme_dark">गहरा</string>
+    <string name="clock_wallpaper">घड़ी की पृष्ठभूमि</string>
+    <string name="clock_wallpaper_none">कोई चित्र नहीं</string>
+    <string name="clock_wallpaper_set">चित्र लगाया गया</string>
+    <string name="remove_wallpaper">पृष्ठभूमि चित्र हटाएँ</string>
+    <string name="could_not_load_image">चित्र नहीं खुल सका</string>
 </resources>

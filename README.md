@@ -46,6 +46,9 @@ Choose between an analog or digital clock from Settings — applies to both the 
 ### Theme
 Light, dark, or follow the system (the default), chosen in Settings.
 
+### Clock background
+Optionally pick a picture to show behind the clock, from Settings. It is copied into the app, so no photo permission is needed.
+
 ### App list size
 Choose between a compact or normal row height for the app list, from Settings.
 

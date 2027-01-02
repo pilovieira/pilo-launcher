@@ -89,4 +89,9 @@
     <string name="theme_system">Sistem</string>
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
+    <string name="clock_wallpaper">Saat arka plan resmi</string>
+    <string name="clock_wallpaper_none">Resim yok</string>
+    <string name="clock_wallpaper_set">Resim ayarlandı</string>
+    <string name="remove_wallpaper">Arka plan resmini kaldır</string>
+    <string name="could_not_load_image">Resim açılamadı</string>
 </resources>

@@ -89,4 +89,9 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="clock_wallpaper">Hintergrundbild der Uhr</string>
+    <string name="clock_wallpaper_none">Kein Bild</string>
+    <string name="clock_wallpaper_set">Bild festgelegt</string>
+    <string name="remove_wallpaper">Hintergrundbild entfernen</string>
+    <string name="could_not_load_image">Bild konnte nicht geöffnet werden</string>
 </resources>

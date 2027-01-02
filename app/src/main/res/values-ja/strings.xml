@@ -89,4 +89,9 @@
     <string name="theme_system">システム</string>
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
+    <string name="clock_wallpaper">時計の背景画像</string>
+    <string name="clock_wallpaper_none">画像なし</string>
+    <string name="clock_wallpaper_set">画像を設定済み</string>
+    <string name="remove_wallpaper">背景画像を削除</string>
+    <string name="could_not_load_image">画像を開けませんでした</string>
 </resources>

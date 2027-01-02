@@ -89,4 +89,9 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
+    <string name="clock_wallpaper">Obraz tła zegara</string>
+    <string name="clock_wallpaper_none">Brak obrazu</string>
+    <string name="clock_wallpaper_set">Obraz ustawiony</string>
+    <string name="remove_wallpaper">Usuń obraz tła</string>
+    <string name="could_not_load_image">Nie można otworzyć obrazu</string>
 </resources>

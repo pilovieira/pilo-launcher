@@ -89,4 +89,9 @@
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
+    <string name="clock_wallpaper">صورة خلفية الساعة</string>
+    <string name="clock_wallpaper_none">لا توجد صورة</string>
+    <string name="clock_wallpaper_set">تم تعيين الصورة</string>
+    <string name="remove_wallpaper">إزالة صورة الخلفية</string>
+    <string name="could_not_load_image">تعذر فتح الصورة</string>
 </resources>

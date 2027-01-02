@@ -89,4 +89,9 @@
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="clock_wallpaper">Imagen de fondo del reloj</string>
+    <string name="clock_wallpaper_none">Sin imagen</string>
+    <string name="clock_wallpaper_set">Imagen definida</string>
+    <string name="remove_wallpaper">Quitar imagen de fondo</string>
+    <string name="could_not_load_image">No se pudo abrir la imagen</string>
 </resources>
